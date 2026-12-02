@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """One-shot edit: make /townlight_planning a live exploration of persisted plan sources.
 
 Replaces the explicit static sample page with the server-rendered explorer and

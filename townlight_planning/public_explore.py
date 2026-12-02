@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Public plan exploration over *persisted* adopted plan sources.
 
 The public Planning page previously rendered an explicit static sample: fixed

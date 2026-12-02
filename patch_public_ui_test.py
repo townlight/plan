@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """One-shot edit: align the existing public-UI test with the required change.
 
 The beta requirement is that the public Planning page stop being an *explicit

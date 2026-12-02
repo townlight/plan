@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0
 // Real-browser acceptance for Townlight Planning's public plan exploration.
 //
 // A real Chromium loads the public page, submits the real exploration form, and

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """One-shot edit: make the empty exploration state name what was asked.
 
 An empty result must be checkable: the page has to say which query, goal, topic or

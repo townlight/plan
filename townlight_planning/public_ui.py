@@ -96,7 +96,7 @@ def render_public_lookup_page() -> str:
     <p>Townlight Planning 0.3.0+dev.1 is the P3/P4 development workflows. This page is an explicit static sample, not the municipal workflow. The published v0.2.2 remains a narrow truth-repair release with no functional upgrade. It exists solely to supersede the false v1.0.0 release from 2026-05-21 in GitHub's Latest impression; the Townlight Core pin is unchanged. Townlight Planning provides cited plan lookup, local policy ingestion when configured, Townlight Zoning and Townlight Meetings context contracts, amendment history, progress targets, and adversarial local integration validation. It does not call live external systems by default, provide legal advice, or make official planning determinations.</p>
   </section>
 </main>
-<footer><p>Townlight Planning is part of the AGPL-3.0 Townlight open-source municipal AI project.</p></footer>
+<footer><p>Townlight Planning is part of the Apache-2.0 Townlight open-source municipal AI project.</p></footer>
 </body>
 </html>
 """

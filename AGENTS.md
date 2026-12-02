@@ -37,7 +37,7 @@ historical identities, third-party attribution and standalone CivicCast.
 - Public-facing warnings must be actionable and explain the fix path.
 - Townlight Planning depends on Townlight Core; Townlight Core must never depend on Townlight Planning.
 - Townlight Planning may reference Townlight Zoning/Townlight Meetings concepts only through the pinned candidate contracts or deterministic sample data; preserve the documented deployment boundary.
-- Code is AGPL-3.0-only. Docs are CC BY 4.0.
+- Code is Apache-2.0. Docs are CC BY 4.0.
 
 ## Core dependency boundary
 
