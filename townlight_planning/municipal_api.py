@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Staff-only municipal tracking. No public publication implied by a status."""
 
 from fastapi import APIRouter, Depends, HTTPException, Query

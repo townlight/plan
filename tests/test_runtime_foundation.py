@@ -94,7 +94,7 @@ def test_current_docs_mark_corrective_demotion_without_overclaim() -> None:
         assert "0.4.0.dev2" in lowered, path
         assert "demoted recovery label" not in lowered, path
         assert "review" in lowered, path
-        assert "agpl-3.0" in lowered, path
+        assert "apache-2.0" in lowered, path
 
 
 @pytest.fixture(autouse=True)

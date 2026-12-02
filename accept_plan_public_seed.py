@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Seed synthetic fictional plan sources for the Planning public acceptance.
 
 Two adopted public plans and one staff-only plan, each with real source documents

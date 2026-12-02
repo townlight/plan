@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Server-rendered public plan exploration page.
 
 The page renders only what :mod:`townlight_planning.public_explore` derived from stored,
@@ -137,7 +137,7 @@ procedures and official findings before any decision. Multiple excerpts may
 overlap or conflict.</p>
 <dl class="facets">[[FACETS]]</dl>
 </main>
-<footer><p>Townlight Planning · AGPL-3.0 · Cited public plan exploration.
+<footer><p>Townlight Planning · Code: Apache-2.0 · Documents: CC BY 4.0 · Cited public plan exploration.
 Staff-only revisions are not shown here.</p></footer>
 </body></html>"""
     values = {
@@ -172,5 +172,5 @@ def render_unavailable(reason: str) -> str:
 <main id="main"><div class="empty" role="status"><p>[[REASON]]</p></div>
 <p class="boundary">This page only ever shows stored, adopted, effective plan
 revisions. It never substitutes sample text for a plan the city has not loaded.</p></main>
-<footer><p>Townlight Planning - AGPL-3.0</p></footer></body></html>"""
+<footer><p>Townlight Planning - Code: Apache-2.0 · Documents: CC BY 4.0</p></footer></body></html>"""
     return page.replace('[[STYLE]]', STYLE).replace('[[REASON]]', escape(reason))

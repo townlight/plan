@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Explicit imported policy neighborhood applicability; preserve source history."""
 from alembic import op
 import sqlalchemy as sa

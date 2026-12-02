@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0
 """Municipal initiative and amendment snapshots; no plan source mutation."""
 
 from alembic import op
