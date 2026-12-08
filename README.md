@@ -504,7 +504,7 @@ with your locally built wheel directory from the matching pinned source and veri
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 $candidateWheels = (Resolve-Path 'C:\path\to\candidate-wheels').Path
-python -m pip install (Join-Path $candidateWheels 'townlight_core-1.3.0.dev2-py3-none-any.whl')
+python -m pip install (Join-Path $candidateWheels 'townlight_core-1.3.0.dev3-py3-none-any.whl')
 python -m pip install (Join-Path $candidateWheels 'townlight_planning-0.4.0.dev2-py3-none-any.whl')
 python -c "import townlight_planning; from importlib.metadata import version; print(version('townlight-planning'))"
 ```
