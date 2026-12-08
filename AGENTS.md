@@ -10,7 +10,7 @@ Preserve actual product requirements, required CI/release checks, security/data
 safeguards and installed acceptance. Reuse unaffected evidence with its limits.
 
 Current distribution: `townlight-planning` 0.4.0.dev2; principal import:
-`townlight_planning`. Shared dependency: `townlight-core==1.3.0.dev2`. Use the exact
+`townlight_planning`. Shared dependency: `townlight-core==1.3.0.dev3`. Use the exact
 coordinated source pins and local candidate wheels in the README; never fabricate
 renamed historical release URLs. Source tests do not establish installed acceptance
 or publication. The original [agent contract](docs/history/pre-naming-2026-11/AGENTS.md)
