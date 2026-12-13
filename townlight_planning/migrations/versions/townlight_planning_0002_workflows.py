@@ -1,7 +1,8 @@
 """Append-only staff analysis and connected source snapshots."""
-from alembic import op
 import sqlalchemy as sa
-from townlight_planning.workflow_schema import metadata, IMMUTABLE_TABLES
+from alembic import op
+
+from townlight_planning.workflow_schema import IMMUTABLE_TABLES, metadata
 
 revision = 'townlight_planning_0002'
 down_revision = 'townlight_planning_0001'

@@ -201,14 +201,13 @@ def _check(fields: dict[str, object]) -> list[str]:
     forbidden_paths = fields.get("forbidden_paths")
     if isinstance(allowed_paths, list) and any(
         isinstance(p, str) and _is_broad_prefix(p) for p in allowed_paths
-    ):
-        if not isinstance(forbidden_paths, list) or len(forbidden_paths) < 1:
-            broad = [p for p in allowed_paths if isinstance(p, str) and _is_broad_prefix(p)]
-            violations.append(
-                "`allowed_paths` includes a broad top-level prefix "
-                f"({', '.join(broad)}) but `forbidden_paths` is empty. "
-                "Add explicit forbidden_paths to bound the blast radius."
-            )
+    ) and (not isinstance(forbidden_paths, list) or len(forbidden_paths) < 1):
+        broad = [p for p in allowed_paths if isinstance(p, str) and _is_broad_prefix(p)]
+        violations.append(
+            "`allowed_paths` includes a broad top-level prefix "
+            f"({', '.join(broad)}) but `forbidden_paths` is empty. "
+            "Add explicit forbidden_paths to bound the blast radius."
+        )
 
     return violations
 

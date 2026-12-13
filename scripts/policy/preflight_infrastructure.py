@@ -75,7 +75,7 @@ def check_workflow_run_health(repo: str | None) -> CheckResult:
             ["gh", "run", "list", "-R", repo, "--limit", "10",
              "--json", "name,conclusion,databaseId"],
             capture_output=True, text=True, timeout=30,
-        )
+        check=False, )
         if proc.returncode != 0:
             result.details.append(f"gh run list failed: {proc.stderr[:200]}")
             result.passed = False
@@ -159,12 +159,12 @@ def check_verify_release_local(root: Path, run_local: bool) -> CheckResult:
         return result
 
     # Wipe docker state
-    subprocess.run(["docker", "compose", "down", "-v"], cwd=root, capture_output=True)
+    subprocess.run(["docker", "compose", "down", "-v"], cwd=root, capture_output=True, check=False)
     # Run verifier
     proc = subprocess.run(
         ["bash", "scripts/verify-release.sh"],
         cwd=root, capture_output=True, text=True, timeout=1800,
-    )
+    check=False, )
     if proc.returncode != 0:
         result.details.append(
             f"FAIL exit={proc.returncode}\n"

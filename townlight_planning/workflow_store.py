@@ -1,17 +1,22 @@
 """Versioned staff work and immutable, permission-rechecked source snapshots."""
-from datetime import UTC, datetime
 import hashlib
 import json
+from datetime import UTC, datetime
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
-from townlight_core.audit import ZERO_HASH, PersistedAuditLogEntry, compute_persisted_audit_hash, verify_persisted_audit_chain
 import sqlalchemy as sa
+from townlight_core.audit import (
+    ZERO_HASH,
+    PersistedAuditLogEntry,
+    compute_persisted_audit_hash,
+    verify_persisted_audit_chain,
+)
 
 from townlight_planning.connections import ConnectionUnavailable, permitted
 from townlight_planning.policy_lookup import DISCLAIMER
 from townlight_planning.policy_service import PolicyService
 from townlight_planning.source_store import SourceConflict
-from townlight_planning.workflow_schema import analyses, versions, snapshots, events
+from townlight_planning.workflow_schema import analyses, events, snapshots, versions
 
 
 def canonical(value):
@@ -256,7 +261,7 @@ class WorkflowRepository:
             raise ConnectionUnavailable('Access support unavailable; original snapshot retained.')
         try:
             advice = self.access_rewrite(doc['text'])
-        except Exception:
+        except Exception:  # noqa: BLE001
             raise ConnectionUnavailable('Access support unavailable; original snapshot retained.') from None
         return {'source_id': doc['source_id'], 'source_sha256': doc['sha256'],
                 'original': doc['text'], 'advice': advice,

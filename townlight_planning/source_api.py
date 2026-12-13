@@ -4,11 +4,11 @@ import os
 from typing import Annotated
 from urllib.parse import quote
 
-from townlight_core.auth import staff_key_gate
 from fastapi import APIRouter, Depends, Header, HTTPException
 from fastapi.responses import Response
 from pydantic import Field
 from sqlalchemy.exc import SQLAlchemyError
+from townlight_core.auth import staff_key_gate
 
 from townlight_planning.migrations import source_engine
 from townlight_planning.source_bundle import BundleModel, PlanBundle

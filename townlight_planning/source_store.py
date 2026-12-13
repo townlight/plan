@@ -1,15 +1,18 @@
 """Transactional append-only plan imports and permission-filtered source reads."""
 
 import base64
-from datetime import UTC, date, datetime
 import hashlib
 import json
+from datetime import UTC, date, datetime
 from uuid import NAMESPACE_URL, uuid5
 
-from townlight_core.audit import (
-    PersistedAuditLogEntry, ZERO_HASH, compute_persisted_audit_hash, verify_persisted_audit_chain,
-)
 import sqlalchemy as sa
+from townlight_core.audit import (
+    ZERO_HASH,
+    PersistedAuditLogEntry,
+    compute_persisted_audit_hash,
+    verify_persisted_audit_chain,
+)
 
 from townlight_planning.migrations import ready
 from townlight_planning.source_bundle import PlanBundle

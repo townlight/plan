@@ -1,16 +1,16 @@
 """Source-backed workflow API; staff service auth and trusted provider injection."""
 from typing import Annotated, Literal
+from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import Response
 from pydantic import Field
-from urllib.parse import quote
 
 from townlight_planning.connections import ConnectionUnavailable, search
-from townlight_planning.source_api import repository, staff, gate
+from townlight_planning.policy_service import PolicyService
+from townlight_planning.source_api import gate, repository, staff
 from townlight_planning.source_bundle import BundleModel
 from townlight_planning.source_store import SourceConflict
-from townlight_planning.policy_service import PolicyService
 from townlight_planning.workflow_models import AnalysisInput
 from townlight_planning.workflow_store import WorkflowRepository
 

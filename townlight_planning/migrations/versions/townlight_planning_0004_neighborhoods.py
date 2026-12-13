@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Explicit imported policy neighborhood applicability; preserve source history."""
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "townlight_planning_0004"
 down_revision = "townlight_planning_0003"

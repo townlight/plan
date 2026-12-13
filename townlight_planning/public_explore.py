@@ -109,9 +109,9 @@ def explore(service: PolicyService, *, query: str = '', plan_type: str = '',
             reason = ('No adopted public plan source is loaded. Staff import a '
                       'staff-verified plan bundle before anything appears here.')
         else:
-            reason = ('No adopted public policy matches %s. Try a broader term, '
-                      'or clear the filters to see everything published.') % _describe(
-                          query=query, goal=goal, topic=topic, plan_type=plan_type, neighborhood=neighborhood)
+            reason = ('No adopted public policy matches {}. Try a broader term, '
+                      'or clear the filters to see everything published.').format(_describe(
+                          query=query, goal=goal, topic=topic, plan_type=plan_type, neighborhood=neighborhood))
     return Exploration(query=query, plan_type=plan_type, goal=goal, topic=topic,
                        neighborhood=neighborhood,
                        plans=plans, total=total, review_required=True,

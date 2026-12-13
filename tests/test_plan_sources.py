@@ -1,21 +1,21 @@
 import base64
-from copy import deepcopy
-from datetime import date
 import hashlib
 import os
+from copy import deepcopy
+from datetime import date
 
-from fastapi.testclient import TestClient
-from pydantic import ValidationError
 import pytest
 import sqlalchemy as sa
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+from source_fixtures import bundle
 
 from townlight_planning.main import app
 from townlight_planning.migrations import ready, source_engine, upgrade
 from townlight_planning.persistence import PlanPolicyRepository
 from townlight_planning.source_bundle import PlanBundle
-from townlight_planning.source_schema import documents, events, plans, revisions, policies, evidence
+from townlight_planning.source_schema import documents, events, evidence, plans, policies, revisions
 from townlight_planning.source_store import PlanSourceRepository, SourceConflict, SourcesUnavailable
-from source_fixtures import bundle
 
 STAFF = {"X-Townlight-Planning-Role": "staff", "X-Townlight-Planning-Staff-Key": "test-key"}
 
@@ -140,13 +140,14 @@ def test_stale_revision_cannot_overwrite_and_import_is_atomic(repo, engine):
 @pytest.mark.parametrize("table", [revisions, documents, events, policies, evidence])
 def test_database_rejects_mutation_of_historical_evidence(repo, engine, table):
     result = repo.import_bundle(PlanBundle.model_validate(bundle()), actor_id="staff")
-    with pytest.raises(sa.exc.DatabaseError, match="append-only"):
-        with engine.begin() as connection:
-            connection.execute(table.delete().where(table.c.revision_id == result["revision_id"]))
-    with pytest.raises(sa.exc.DatabaseError, match="append-only"):
-        with engine.begin() as connection:
-            column = {documents: "sha256", policies: "excerpt", evidence: "note"}.get(table, "actor_id")
-            connection.execute(table.update().where(table.c.revision_id == result["revision_id"]).values(**{column: "tamper"}))
+    with pytest.raises(sa.exc.DatabaseError, match="append-only"), engine.begin() as connection:
+        connection.execute(table.delete().where(table.c.revision_id == result["revision_id"]))
+    with (
+        pytest.raises(sa.exc.DatabaseError, match="append-only"),
+        engine.begin() as connection,
+    ):
+        column = {documents: "sha256", policies: "excerpt", evidence: "note"}.get(table, "actor_id")
+        connection.execute(table.update().where(table.c.revision_id == result["revision_id"]).values(**{column: "tamper"}))
 
 
 def test_private_pending_and_demo_sources_are_not_public_policies(repo):
@@ -262,9 +263,11 @@ def test_postgresql_sources_migrations_restart_and_immutability():
             data = PlanBundle.model_validate(bundle(kind, plan_id=prefix + kind))
             imported = repository.import_bundle(data, actor_id="pg-acceptance")
             assert repository.audit(data.plan_id)["ok"]
-            with pytest.raises(sa.exc.DatabaseError, match="append-only"):
-                with engine.begin() as connection:
-                    connection.execute(revisions.delete().where(revisions.c.revision_id == imported["revision_id"]))
+            with (
+                pytest.raises(sa.exc.DatabaseError, match="append-only"),
+                engine.begin() as connection,
+            ):
+                connection.execute(revisions.delete().where(revisions.c.revision_id == imported["revision_id"]))
             engine.dispose()
             repository = PlanSourceRepository(engine)
             assert repository.original_document(imported["revision_id"], "plan")["original_bytes"] == data.documents[0].original_bytes()

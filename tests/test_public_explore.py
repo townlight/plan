@@ -12,13 +12,14 @@ import base64
 import hashlib
 import os
 
-from fastapi.testclient import TestClient
 import pytest
+from fastapi.testclient import TestClient
+
 from townlight_planning.main import app
 from townlight_planning.migrations import source_engine, upgrade
-from townlight_planning.source_store import PlanSourceRepository
-from townlight_planning.source_bundle import PlanBundle
 from townlight_planning.policy_service import PolicyService
+from townlight_planning.source_bundle import PlanBundle
+from townlight_planning.source_store import PlanSourceRepository
 
 STAFF = {"X-Townlight-Planning-Role": "staff", "X-Townlight-Planning-Staff-Key": "public-explore-key"}
 
@@ -137,7 +138,7 @@ def test_public_exploration_page_is_rendered_from_the_same_persisted_data(contex
 
 
 def test_exploration_filters_match_persisted_dimensions(context):
-    client, _sources, ref = context
+    client, _sources, _ref = context
     assert client.get("/api/v1/townlight_planning/public/plan-explore",
                       params={"q": "housing"}).json()["total"] == 1
     assert client.get("/api/v1/townlight_planning/public/plan-explore",
@@ -185,7 +186,7 @@ def test_public_citation_endpoint_returns_the_cited_stored_policy(context):
 
 
 def test_staff_audience_still_sees_staff_revisions_and_public_does_not(context):
-    client, sources, ref = context
+    client, sources, _ref = context
     staff_view = PolicyService(sources).navigator(staff=True)
     assert any(plan["plan_id"] == "redstone-internal" for plan in staff_view["plans"])
     public_view = client.get("/api/v1/townlight_planning/public/plan-explore").json()

@@ -1,19 +1,20 @@
 # SPDX-License-Identifier: Apache-2.0
 """Persistent municipal initiatives and amendment workflow, separate from plan adoption."""
 
-from datetime import date, datetime, UTC
-from decimal import Decimal
 import hashlib
 import json
+from datetime import UTC, date, datetime
+from decimal import Decimal
 from typing import Literal
 from uuid import uuid4
 
 import sqlalchemy as sa
 from pydantic import Field, model_validator
-from townlight_planning.source_bundle import BundleModel
-from townlight_planning.workflow_models import PolicySelection
+
 from townlight_planning.policy_service import PolicyService
+from townlight_planning.source_bundle import BundleModel
 from townlight_planning.source_store import SourceConflict
+from townlight_planning.workflow_models import PolicySelection
 
 metadata = sa.MetaData(schema="townlight_planning")
 items = sa.Table(
@@ -212,15 +213,15 @@ class MunicipalRepository:
             elif data.status != ("planned" if kind == "initiative" else "draft"):
                 raise ValueError("Start an initiative as planned or an amendment as draft")
             revision_id = str(uuid4())
-            row = dict(
-                revision_id=revision_id,
-                item_id=item_id,
-                sequence=previous["sequence"] + 1 if previous else 1,
-                previous_hash=previous["sha256"] if previous else "0" * 64,
-                actor_id=actor,
-                created_at=datetime.now(UTC).isoformat(),
-                snapshot=snapshot,
-            )
+            row = {
+                "revision_id": revision_id,
+                "item_id": item_id,
+                "sequence": previous["sequence"] + 1 if previous else 1,
+                "previous_hash": previous["sha256"] if previous else "0" * 64,
+                "actor_id": actor,
+                "created_at": datetime.now(UTC).isoformat(),
+                "snapshot": snapshot,
+            }
             row["sha256"] = digest(row)
             if creating:
                 conn.execute(

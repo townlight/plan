@@ -10,11 +10,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 try:
-    from policy_utils import find_repo_root
     from check_pipeline_control_loop import parse_control_state
+    from policy_utils import find_repo_root
 except ModuleNotFoundError:  # pragma: no cover - source-tree test import
-    from scripts.policy_utils import find_repo_root
     from scripts.check_pipeline_control_loop import parse_control_state
+    from scripts.policy_utils import find_repo_root
 
 
 REPO_ROOT = find_repo_root(__file__)

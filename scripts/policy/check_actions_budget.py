@@ -183,7 +183,7 @@ def _has_cache(text: str) -> bool:
 def _has_python_pr_matrix(text: str) -> bool:
     if not _has_pr_trigger(text) or "python-version" not in text:
         return False
-    matrix_block = re.search(r"matrix:\s*(?P<body>.*?)(?=^\S|\Z)", text, re.M | re.S)
+    matrix_block = re.search(r"matrix:\s*(?P<body>.*?)(?=^\S|\Z)", text, re.MULTILINE | re.DOTALL)
     if not matrix_block:
         return False
     body = matrix_block.group("body")

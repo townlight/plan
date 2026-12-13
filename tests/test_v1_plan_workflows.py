@@ -2,9 +2,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 import townlight_planning.main as main_module
-from townlight_planning.integration_mocks import TownlightPlanningIntegrationMockLayer, IntegrationError
+from townlight_planning.integration_mocks import (
+    IntegrationError,
+    TownlightPlanningIntegrationMockLayer,
+)
 from townlight_planning.main import app
-
 
 client = TestClient(app)
 STAFF_HEADERS = {"X-Townlight-Planning-Role": "staff", "X-Townlight-Planning-Staff-Key": "test-staff-key"}
@@ -66,8 +68,9 @@ def test_townlight_meetings_context_is_draft_only_and_cited() -> None:
 
 
 def test_staff_policy_ingestion_requires_complete_sources(tmp_path, monkeypatch) -> None:
-    from townlight_planning.migrations import source_engine, upgrade
     from source_fixtures import bundle
+
+    from townlight_planning.migrations import source_engine, upgrade
     monkeypatch.setenv("TOWNLIGHT_PLANNING_STAFF_API_KEY", "test-staff-key")
     old = client.post("/api/v1/townlight_planning/policies/ingest", json=_ingest_payload(), headers=STAFF_HEADERS)
     assert old.status_code == 409 and "source-imports" in old.text
@@ -82,8 +85,9 @@ def test_staff_policy_ingestion_requires_complete_sources(tmp_path, monkeypatch)
 
 
 def test_policy_ingestion_preserves_pending_status(tmp_path, monkeypatch) -> None:
-    from townlight_planning.migrations import source_engine, upgrade
     from source_fixtures import bundle
+
+    from townlight_planning.migrations import source_engine, upgrade
     engine = source_engine(f"sqlite:///{tmp_path / 'pending.db'}")
     upgrade(engine)
     engine.dispose()

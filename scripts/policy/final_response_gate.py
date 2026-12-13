@@ -18,6 +18,8 @@ try:
     from scripts.policy_utils import find_repo_root
     from scripts.stop_validator import (
         StopValidation as GateResult,
+    )
+    from scripts.stop_validator import (
         validate_all_active_stops,
     )
 except ModuleNotFoundError:  # pragma: no cover - direct script execution from scripts/
@@ -25,12 +27,16 @@ except ModuleNotFoundError:  # pragma: no cover - direct script execution from s
         from policy_utils import find_repo_root
         from stop_validator import (
             StopValidation as GateResult,
+        )
+        from stop_validator import (
             validate_all_active_stops,
         )
     except ModuleNotFoundError:  # pragma: no cover - copied project package import
         from scripts.policy.policy_utils import find_repo_root
         from scripts.policy.stop_validator import (
             StopValidation as GateResult,
+        )
+        from scripts.policy.stop_validator import (
             validate_all_active_stops,
         )
 

@@ -1,6 +1,8 @@
 from datetime import date
 from typing import Literal
+
 from pydantic import Field, model_validator
+
 from townlight_planning.source_bundle import BundleModel
 
 

@@ -12,7 +12,7 @@ def permitted(providers, link):
         raise ConnectionUnavailable('Connected source provider unavailable; saved work is retained.')
     try:
         rows = provider(source_id=link['source_id'])
-    except Exception:
+    except Exception:  # noqa: BLE001
         raise ConnectionUnavailable('Connected source unavailable; no cached source substituted.') from None
     if not isinstance(rows, (list, tuple)) or len(rows) != 1:
         raise ConnectionUnavailable('Connected source no longer resolves exactly once.')
@@ -31,7 +31,7 @@ def search(providers, provider_name, query):
         raise ConnectionUnavailable('Connected source provider unavailable.')
     try:
         rows = provider(query=query)
-    except Exception:
+    except Exception:  # noqa: BLE001
         raise ConnectionUnavailable('Connected source search unavailable; no cached results.') from None
     if not isinstance(rows, (list, tuple)):
         raise ConnectionUnavailable('Connected source provider returned invalid results.')

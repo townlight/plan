@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-
 DISCLAIMER = (
     "Townlight Planning provides cited planning-support information only. It does not make "
     "land-use determinations, grant entitlements, or replace planner, attorney, or "

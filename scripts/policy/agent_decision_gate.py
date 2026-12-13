@@ -12,16 +12,15 @@ import argparse
 import json
 import sys
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 try:
-    from scripts.policy_utils import find_repo_root
     from scripts.check_pipeline_control_loop import (
         INVALID_STOP_CONDITIONS,
         VALID_STOP_CONDITIONS,
     )
-    from scripts.stop_validator import active_state_files, validate_all_active_stops
+    from scripts.policy_utils import find_repo_root
     from scripts.scope_lock_utils import (
         find_term_owner,
         list_value,
@@ -30,14 +29,14 @@ try:
         parse_release_plan,
         scalar_value,
     )
+    from scripts.stop_validator import active_state_files, validate_all_active_stops
 except ModuleNotFoundError:  # pragma: no cover - direct script execution from scripts/
     try:
-        from policy_utils import find_repo_root  # type: ignore
         from check_pipeline_control_loop import (
             INVALID_STOP_CONDITIONS,
             VALID_STOP_CONDITIONS,
         )  # type: ignore
-        from stop_validator import active_state_files, validate_all_active_stops  # type: ignore
+        from policy_utils import find_repo_root  # type: ignore
         from scope_lock_utils import (  # type: ignore
             find_term_owner,
             list_value,
@@ -46,16 +45,13 @@ except ModuleNotFoundError:  # pragma: no cover - direct script execution from s
             parse_release_plan,
             scalar_value,
         )
+        from stop_validator import active_state_files, validate_all_active_stops  # type: ignore
     except ModuleNotFoundError:  # pragma: no cover - copied project package import
-        from scripts.policy.policy_utils import find_repo_root  # type: ignore
         from scripts.policy.check_pipeline_control_loop import (  # type: ignore
             INVALID_STOP_CONDITIONS,
             VALID_STOP_CONDITIONS,
         )
-        from scripts.policy.stop_validator import (  # type: ignore
-            active_state_files,
-            validate_all_active_stops,
-        )
+        from scripts.policy.policy_utils import find_repo_root  # type: ignore
         from scripts.policy.scope_lock_utils import (  # type: ignore
             find_term_owner,
             list_value,
@@ -63,6 +59,10 @@ except ModuleNotFoundError:  # pragma: no cover - direct script execution from s
             normalize_text,
             parse_release_plan,
             scalar_value,
+        )
+        from scripts.policy.stop_validator import (  # type: ignore
+            active_state_files,
+            validate_all_active_stops,
         )
 
 
@@ -356,7 +356,7 @@ def write_decision_ledger(
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
     row = asdict(result) | {
         "schema_version": LEDGER_SCHEMA_VERSION,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
     }
     with ledger_path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(row, sort_keys=True) + "\n")

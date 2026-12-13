@@ -4,7 +4,6 @@ import townlight_planning.main as main_module
 from townlight_planning.main import app
 from townlight_planning.persistence import PlanPolicyRepository
 
-
 client = TestClient(app)
 
 

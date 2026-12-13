@@ -4,40 +4,40 @@ import os
 from contextlib import contextmanager
 from typing import Annotated
 
-from townlight_core import __version__ as TOWNLIGHT_CORE_VERSION
-from townlight_core.auth import staff_key_gate
-from townlight_planning.municipal_api import router as municipal_router
-
-from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
+from townlight_core import __version__ as TOWNLIGHT_CORE_VERSION
+from townlight_core.auth import staff_key_gate
 
 from townlight_planning import __version__
 from townlight_planning.consistency import check_policy_consistency
-from townlight_planning.integration_mocks import TownlightPlanningIntegrationMockLayer, IntegrationError
+from townlight_planning.integration_mocks import (
+    IntegrationError,
+    TownlightPlanningIntegrationMockLayer,
+)
+from townlight_planning.municipal_api import router as municipal_router
+from townlight_planning.persistence import PlanPolicyRepository, StoredStaffAnalysis
 from townlight_planning.plan_workflows import (
     answer_plan_question,
-    townlight_meetings_staff_report_context,
     plan_navigator,
     synthesize_plan_context,
+    townlight_meetings_staff_report_context,
 )
-from townlight_planning.persistence import PlanPolicyRepository, StoredStaffAnalysis
-from townlight_planning.policy_lookup import PlanPolicy
-from townlight_planning.policy_lookup import lookup_plan_policy
+from townlight_planning.policy_lookup import PlanPolicy, lookup_plan_policy
+from townlight_planning.policy_service import PolicyService
 from townlight_planning.public_explore import explore, resolve_public_policy
 from townlight_planning.public_explore_ui import render_explorer, render_unavailable
 from townlight_planning.records_export import build_policy_export
+from townlight_planning.source_api import repository as source_repository
+from townlight_planning.source_api import router as source_router
 from townlight_planning.staff_analysis import draft_staff_analysis
-from townlight_planning.source_api import router as source_router, repository as source_repository
-
-from townlight_planning.workflow_api import router as workflow_router, audience, call
-from townlight_planning.policy_service import PolicyService
+from townlight_planning.workflow_api import audience, call
+from townlight_planning.workflow_api import router as workflow_router
 from townlight_planning.workflow_models import AnalysisInput
 from townlight_planning.workflow_store import WorkflowRepository
-from fastapi import Depends
-
 
 app = FastAPI(
     title='Townlight Planning',
