@@ -7,14 +7,14 @@ exploration, and a real Chromium browsing the public page.
 
     <venv>\\python.exe -B accept_plan_public.py <run-root>
 """
-from pathlib import Path
 import json
 import os
-import socket
 import secrets as _secrets
+import socket
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import httpx
 import psycopg2
@@ -67,7 +67,7 @@ def start(name, args, custom_env=None):
 def command(name, args, custom_env=None, timeout=110):
     with (ROOT / (name + '.log')).open('w', encoding='utf-8') as log:
         result = subprocess.run(list(map(str, args)), env=custom_env or env, stdout=log,
-            stderr=subprocess.STDOUT, timeout=timeout, creationflags=subprocess.CREATE_NO_WINDOW)
+            stderr=subprocess.STDOUT, timeout=timeout, creationflags=subprocess.CREATE_NO_WINDOW, check=False)
     if result.returncode:
         raise RuntimeError(f'{name} exited {result.returncode}; see retained log')
 
@@ -135,8 +135,8 @@ def main():
         passed('two adopted public plans and one staff-only plan imported as persisted sources')
 
         planning = start('planning-http', [PYTHON, '-B', '-c',
-            'import uvicorn;from townlight_planning.main import app;'
-            f'uvicorn.run(app,host="127.0.0.1",port={planport},log_level="warning")'],
+            ('import uvicorn;from townlight_planning.main import app;'
+            f'uvicorn.run(app,host="127.0.0.1",port={planport},log_level="warning")')],
             custom_env=penv)
         base = f'http://127.0.0.1:{planport}'
         ready(base + '/health', planning)
@@ -186,7 +186,7 @@ def main():
             passed('the public page is rendered from persisted sources, with no static sample')
 
         result = subprocess.run([NODE, str(BROWSER), base, str(ROOT / 'browser')],
-            capture_output=True, text=True, timeout=110)
+            capture_output=True, text=True, timeout=110, check=False)
         (ROOT / 'browser-plan.log').write_text((result.stdout or '') + (result.stderr or ''),
                                               encoding='utf-8')
         print(result.stdout or '', flush=True)
@@ -200,7 +200,7 @@ def main():
         if admin is not None:
             try:
                 admin.close()
-            except Exception:
+            except Exception:  # noqa: BLE001, S110
                 pass
         for name, process, log in reversed(children):
             stop(process)

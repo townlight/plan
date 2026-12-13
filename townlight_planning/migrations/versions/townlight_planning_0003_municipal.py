@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Municipal initiative and amendment snapshots; no plan source mutation."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
+
 from townlight_planning.municipal import metadata, revisions
 
 revision = "townlight_planning_0003"

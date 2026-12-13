@@ -4,20 +4,20 @@ import os
 from datetime import date
 from uuid import uuid4
 
-from fastapi.testclient import TestClient
 import pytest
 import sqlalchemy as sa
+from fastapi.testclient import TestClient
+from source_fixtures import bundle
 
+from townlight_planning.connections import ConnectionUnavailable
 from townlight_planning.main import app
 from townlight_planning.migrations import source_engine, upgrade
 from townlight_planning.policy_service import PolicyService
 from townlight_planning.source_bundle import PlanBundle
 from townlight_planning.source_store import PlanSourceRepository, SourceConflict
 from townlight_planning.workflow_models import AnalysisInput
+from townlight_planning.workflow_schema import events, snapshots, versions
 from townlight_planning.workflow_store import WorkflowRepository
-from townlight_planning.connections import ConnectionUnavailable
-from townlight_planning.workflow_schema import versions, snapshots, events
-from source_fixtures import bundle
 
 STAFF = {'X-Townlight-Planning-Role': 'staff', 'X-Townlight-Planning-Staff-Key': 'workflow-key'}
 
@@ -137,7 +137,7 @@ def test_all_consumers_use_imported_version_and_never_general_sample(context):
 
 
 def test_conflicting_sources_are_a_review_task_and_private_policies_require_auth(context):
-    sources, workflow, ref, client = context
+    sources, _workflow, _ref, client = context
     second = bundle('small-area', plan_id='different-plan')
     second['policies'][0]['excerpt'] = 'Fictional Redstone Valley plan.'
     sources.import_bundle(PlanBundle.model_validate(second), actor_id='staff')
@@ -184,17 +184,19 @@ def test_analysis_revisions_review_and_immutable_exports_survive_amendment(conte
 
 @pytest.mark.parametrize('table', [versions, snapshots, events])
 def test_workflow_history_is_immutable(context, table):
-    sources, workflow, ref, client = context
+    sources, workflow, ref, _client = context
     saved = workflow.save(reviewed(ref), 'staff')
     workflow.snapshot(saved['analysis_id'], saved['revision_id'], 'public', 'staff')
-    with pytest.raises(sa.exc.DatabaseError, match='append-only'):
-        with sources.engine.begin() as conn:
-            conn.execute(table.delete())
+    with (
+        pytest.raises(sa.exc.DatabaseError, match='append-only'),
+        sources.engine.begin() as conn,
+    ):
+        conn.execute(table.delete())
     assert workflow.audit(saved['analysis_id'])['ok']
 
 
 def test_api_review_export_and_authorization(context):
-    sources, workflow, ref, client = context
+    _sources, _workflow, ref, client = context
     data = reviewed(ref).model_dump(mode='json')
     assert client.post('/api/v1/townlight_planning/analyses', json=data).status_code == 403
     assert client.post('/api/v1/townlight_planning/analyses', json={**data, 'actor_id': 'spoof'}, headers=STAFF).status_code == 422
@@ -212,7 +214,7 @@ def test_api_review_export_and_authorization(context):
 
 
 def test_connected_sources_recheck_permissions_and_never_return_cached_text(context):
-    sources, workflow, ref, client = context
+    _sources, workflow, ref, _client = context
     text = 'Explicitly public fictional meeting adoption record'
     doc = {'source_id': 'townlight:meetings:archive:fixture:minutes', 'title': 'Fictional meeting',
            'text': text, 'sha256': hashlib.sha256(text.encode()).hexdigest(), 'version': 'fixture',
@@ -269,9 +271,11 @@ def test_postgresql_workflow_storage_and_mutation_guards():
         saved = workflow.save(reviewed(ref), 'fixture-staff')
         snapshot = workflow.snapshot(saved['analysis_id'], saved['revision_id'], 'public', 'fixture-staff')
         for table in (versions, snapshots, events):
-            with pytest.raises(sa.exc.DatabaseError, match='append-only'):
-                with engine.begin() as conn:
-                    conn.execute(table.delete().where(table.c.analysis_id == saved['analysis_id']))
+            with (
+                pytest.raises(sa.exc.DatabaseError, match='append-only'),
+                engine.begin() as conn,
+            ):
+                conn.execute(table.delete().where(table.c.analysis_id == saved['analysis_id']))
         engine.dispose()
         reconnected = WorkflowRepository(PlanSourceRepository(engine))
         assert reconnected.document(snapshot['version']) == snapshot

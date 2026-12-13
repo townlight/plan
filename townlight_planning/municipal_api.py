@@ -2,9 +2,10 @@
 """Staff-only municipal tracking. No public publication implied by a status."""
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+
+from townlight_planning.municipal import AmendmentInput, InitiativeInput, MunicipalRepository
 from townlight_planning.source_api import repository, staff
 from townlight_planning.workflow_api import call
-from townlight_planning.municipal import MunicipalRepository, InitiativeInput, AmendmentInput
 
 router = APIRouter(prefix="/api/v1/townlight_planning", tags=["Municipal tracking"])
 

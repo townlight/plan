@@ -231,9 +231,7 @@ def _validate_scope_conflict(
     continuing_to: str,
 ) -> str:
     if _scope_lock_receipt_passes(run_dir):
-        action_text = " ".join(
-            [current_stage, next_required_action, continuing_to]
-        ).lower()
+        action_text = f"{current_stage} {next_required_action} {continuing_to}".lower()
         if "scope-authority" in action_text and "repair" in action_text:
             return (
                 "stale scope_conflict stop condition: scope-lock receipt exists, "

@@ -7,7 +7,6 @@ from townlight_planning.policy_lookup import lookup_plan_policy
 from townlight_planning.records_export import build_policy_export
 from townlight_planning.staff_analysis import draft_staff_analysis
 
-
 client = TestClient(app)
 
 

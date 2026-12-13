@@ -1,10 +1,10 @@
 """Append-only plan sources; preserve all legacy policy and analysis tables."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
-from townlight_planning.source_schema import IMMUTABLE_TABLES, metadata
 from townlight_planning.persistence import metadata as legacy_metadata
+from townlight_planning.source_schema import IMMUTABLE_TABLES, metadata
 
 revision = "townlight_planning_0001"
 down_revision = None

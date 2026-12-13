@@ -14,7 +14,6 @@ from typing import Any
 
 import yaml
 
-
 DIRECTIVE_BOUND_RE = re.compile(r"\|\s*directive-bound\s*\|\s*COMPLETE\s*\|\s*hash=([a-f0-9]{64})\b")
 
 
@@ -179,7 +178,7 @@ def evaluate_assertions(
                 results.append(_assert_callable(ctx, assertion_id, assertion, callable_namespace))
             else:
                 results.append(AssertionResult(assertion_id, False, f"unsupported assertion type `{kind}`"))
-        except Exception as exc:  # fail closed for malformed assertions/callables
+        except Exception as exc:  # fail closed for malformed assertions/callables  # noqa: BLE001
             results.append(AssertionResult(assertion_id, False, f"{type(exc).__name__}: {exc}"))
     return results
 

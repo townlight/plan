@@ -2,15 +2,16 @@ import copy
 import os
 from datetime import date
 
-from fastapi.testclient import TestClient
 import pytest
 import sqlalchemy as sa
+from fastapi.testclient import TestClient
+from source_fixtures import bundle
+
 from townlight_planning.main import app
 from townlight_planning.migrations import source_engine, upgrade
-from townlight_planning.source_store import PlanSourceRepository
-from townlight_planning.source_bundle import PlanBundle
 from townlight_planning.municipal import MunicipalRepository
-from source_fixtures import bundle
+from townlight_planning.source_bundle import PlanBundle
+from townlight_planning.source_store import PlanSourceRepository
 
 STAFF = {"X-Townlight-Planning-Role": "staff", "X-Townlight-Planning-Staff-Key": "municipal-fixture-key"}
 

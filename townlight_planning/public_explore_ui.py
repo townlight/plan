@@ -68,37 +68,36 @@ def render_explorer(exploration) -> str:
                 policy_blocks = []
                 for policy in objective['policies']:
                     policy_blocks.append(
-                        '<div class="policy" data-policy="%s">'
-                        '<p class="citation">%s</p>'
-                        '<p class="anchor">%s</p>'
-                        '<p class="excerpt">%s</p>'
-                        '<p class="anchor">Adopted %s · source document %s '
-                        '(<a href="%s">cited source</a>)</p></div>' % (
+                        '<div class="policy" data-policy="{}">'
+                        '<p class="citation">{}</p>'
+                        '<p class="anchor">{}</p>'
+                        '<p class="excerpt">{}</p>'
+                        '<p class="anchor">Adopted {} · source document {} '
+                        '(<a href="{}">cited source</a>)</p></div>'.format(
                             escape(policy['policy_id']), escape(policy['citation']),
                             escape(policy['anchor']), escape(excerpt(policy)),
                             escape(policy['adopted_on']), escape(policy['filename']),
                             escape(policy['source_location'])))
-                objective_blocks.append('<div class="objective"><h5>%s</h5>%s</div>' % (
+                objective_blocks.append('<div class="objective"><h5>{}</h5>{}</div>'.format(
                     escape(objective['title']), ''.join(policy_blocks)))
-            goal_blocks.append('<div class="goal"><h4>%s</h4>%s</div>' % (
+            goal_blocks.append('<div class="goal"><h4>{}</h4>{}</div>'.format(
                 escape(goal['title']), ''.join(objective_blocks)))
-        rows.append('<article class="plan" data-plan="%s"><h3>%s</h3>'
-                    '<p class="anchor">%s plan · revision %s</p>%s</article>' % (
+        rows.append('<article class="plan" data-plan="{}"><h3>{}</h3>'
+                    '<p class="anchor">{} plan · revision {}</p>{}</article>'.format(
                         escape(plan['plan_id']), escape(plan['title']),
                         escape(plan['plan_type']), escape(plan['revision_id']),
                         ''.join(goal_blocks)))
     if rows:
-        body = ('<p class="result-count" role="status">%d adopted public polic%s across '
-                '%d plan%s.</p>%s') % (exploration.total,
-                                       'y' if exploration.total == 1 else 'ies',
-                                       len(exploration.plans),
-                                       '' if len(exploration.plans) == 1 else 's',
-                                       ''.join(rows))
+        body = (
+            f'<p class="result-count" role="status">{exploration.total} adopted public polic'
+            f'{"y" if exploration.total == 1 else "ies"} across {len(exploration.plans)} plan'
+            f'{"" if len(exploration.plans) == 1 else "s"}.</p>{"".join(rows)}'
+        )
     else:
         body = ('<div class="empty" role="status"><p><strong>Nothing to show.</strong></p>'
-                '<p>%s</p></div>') % escape(exploration.empty_reason or 'No adopted public policy matched.')
+                '<p>{}</p></div>').format(escape(exploration.empty_reason or 'No adopted public policy matched.'))
     facet_list = ''.join(
-        '<dt>%s</dt><dd>%s</dd>' % (escape(title), escape(', '.join(values)))
+        '<dt>{}</dt><dd>{}</dd>'.format(escape(title), escape(', '.join(values)))
         for title, values in (('Plans', [p['title'] for p in facets['plans']]),
                               ('Plan types', facets['plan_types']),
                               ('Goals', facets['goals']), ('Topics', facets['topics']),

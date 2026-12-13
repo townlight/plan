@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
+import sqlalchemy as sa
 from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
-import sqlalchemy as sa
 
 HEAD = "townlight_planning_0004"
 
@@ -35,9 +35,9 @@ def upgrade(engine: sa.Engine) -> None:
 
 
 def ready(engine: sa.Engine) -> bool:
+    from townlight_planning.municipal import metadata as municipal_metadata
     from townlight_planning.source_schema import metadata
     from townlight_planning.workflow_schema import metadata as workflow_metadata
-    from townlight_planning.municipal import metadata as municipal_metadata
     schema = "townlight_planning" if engine.dialect.name == "postgresql" else None
     with engine.connect() as connection:
         inspector = sa.inspect(connection)

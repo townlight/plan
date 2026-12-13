@@ -1,13 +1,12 @@
 import json
-import pytest
 import tomllib
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 import townlight_planning
 from townlight_planning.main import app
-
 
 client = TestClient(app)
 ROOT = Path(__file__).resolve().parents[1]

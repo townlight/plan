@@ -11,7 +11,6 @@ from sqlalchemy import Engine, create_engine
 from townlight_planning.policy_lookup import POLICIES, PlanPolicy, lookup_plan_policy
 from townlight_planning.staff_analysis import draft_staff_analysis
 
-
 metadata = sa.MetaData()
 
 plan_policy_records = sa.Table(

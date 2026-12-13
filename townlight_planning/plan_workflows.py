@@ -6,7 +6,6 @@ from typing import Literal
 
 from townlight_planning.policy_lookup import DISCLAIMER, POLICIES, PlanPolicy, lookup_plan_policy
 
-
 PlanStatus = Literal["adopted", "pending", "superseded"]
 
 

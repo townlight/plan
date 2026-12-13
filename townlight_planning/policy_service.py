@@ -1,13 +1,13 @@
 """Versioned, cited policy retrieval. Deterministic evidence, never determinations."""
-from datetime import date
 import re
+from datetime import date
 
 import sqlalchemy as sa
 
 from townlight_planning.policy_lookup import DISCLAIMER
 from townlight_planning.source_schema import revisions
 
-STOP = frozenset('a an and are as at be by can do does for from how i in is it may of on or our plan policy policies should that the their this to under us what when where which who will with would'.split())
+STOP = frozenset(['a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'can', 'do', 'does', 'for', 'from', 'how', 'i', 'in', 'is', 'it', 'may', 'of', 'on', 'or', 'our', 'plan', 'policy', 'policies', 'should', 'that', 'the', 'their', 'this', 'to', 'under', 'us', 'what', 'when', 'where', 'which', 'who', 'will', 'with', 'would'])
 
 
 def words(value):
