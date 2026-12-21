@@ -10,13 +10,13 @@ Windows 1.9.2.1 historical Suite release
 
 This component remains part of Townlight’s Windows desktop suite; 1.9.2.1 is not a standalone release of this repository. See the signed release for the exact integrated source, installer identity and acceptance limits.
 
-Acceptance used synthetic data and a test portal on the physical Windows host with a clean Windows Sandbox guest on the same PC. It does not establish recovery on another computer or account, production portal or city network operation, direct MSI upgrade from an earlier version, new hardware or broadcast acceptance, or PDF/UA and full assistive-technology review.
+Acceptance used synthetic data and a test portal on the physical Windows host with a clean Windows Sandbox guest on the same PC. It does not establish recovery under another Windows account, on a production portal or in city network operation, direct MSI upgrade from an earlier version, new hardware or broadcast acceptance, or PDF/UA and full assistive-technology review.
 
 Release and downloads · Acceptance and limits
 
-Windows x64 Beta 1 · MSI 1.13.0.1
+Townlight for Windows 1.13.0.1 (signed public beta)
 
-Windows 1.8.1.1 adds shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
+Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
 
 - Townlight Planning Manual
   - Contents
@@ -42,9 +42,9 @@ Windows 1.8.1.1 adds shared meeting imports for 31 source families, with 34 supp
 
 Townlight Planning Manual
 
-Shared meeting imports · Windows 1.8.1.1
+Earlier release: shared meeting imports · Windows 1.8.1.1
 
-Windows 1.8.1.1 adds shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
+Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
 
 All 31 sources, formats and handoffs · Installed acceptance.
 
@@ -106,15 +106,15 @@ First run
 
 Fresh installation
 
-For a new city, install the signed Townlight Windows 1.13.0.1 MSI and complete first-run under the intended named Windows account with an empty database and a new profile. Current release acceptance: ACCEPTANCE-Windows-1.13.0.1.md.
+For a new city, install the signed Townlight Windows 1.13.0.1 MSI and complete first-run under the intended named Windows account with an empty database and a new profile. Current release acceptance: the acceptance and limits record.
 
 1.  Download the signed MSI, matching source companion and checksums from the public Windows release.
 2.  Verify the MSI hash and Authenticode publisher before installation. See the Windows acceptance summary for the tested setup.
-3.  Launch Townlight under the intended Windows account and choose storage folders. On the setup screen, choose the full bundled profile labeled Townlight Inspections candidate; it includes all 22 modules: Core, Records, Meetings, Code, Access, Notice, Zoning, Planning, Permitting, Inspections, Boards & Commissions, Contracts, Procurement, Data, Budget, Grants, 311, Communications, Parks, Utilities, Library and Elections.
+3.  Launch Townlight under the intended Windows account and choose storage folders. On the setup screen, choose the profile labeled Townlight Inspections candidate (it installs all 22 modules): Core, Records, Meetings, Code, Access, Notice, Zoning, Planning, Permitting, Inspections, Boards & Commissions, Contracts, Procurement, Data, Budget, Grants, 311, Communications, Parks, Utilities, Library and Elections.
 4.  Enter the city profile, time zone and contacts. Create the first named local administrator, sign in and choose protected backup storage. Continue without local AI is valid for the deterministic workflows.
 5.  Select Run Health Check, then choose Finish setup; in System Health, if Prepare Records appears, choose it and follow its prompts, otherwise skip it.
 6.  Create named staff through Settings. Import authorized sources using each product’s source library. All examples in this package are synthetic; they are not municipal authority.
-7.  Set up Station during first run with the full profile or with Meetings and Records selected. On an existing installation, open Settings → Modules → Townlight Station → Set up meeting recording. Configure vision explicitly only if automatic photo drafting is selected.
+7.  Set up Station during first run with the profile labeled Townlight Inspections candidate or with Meetings and Records selected. On an existing installation, open Settings → Modules → Townlight Station → Set up meeting recording. Configure vision explicitly only if automatic photo drafting is selected.
 
 Daily workflow
 
@@ -209,17 +209,17 @@ Moving to review or adopted requires a recorded review_note. Before recording ad
 
 Use the latest expected_revision when revising. Reopen the amendment and municipal history, confirm status, review note and adoption link, and retain prior revisions. Public exploration changes only when its permitted adopted sources actually change, not merely because staff created a proposal.
 
-Source contracts: townlight_planning/public_explore.py, municipal.py, townlight_runtime/planning_bridge.py and the Planning view. The API dictionary carries InitiativeInput, Milestone, Measurement, AmendmentInput and the exact policy-selection fields; conditional completion/adoption checks above also apply beyond simple field validation.
+Source contracts: the Planning public-explore and municipal components, the shared runtime planning bridge and the Planning view. The API dictionary carries InitiativeInput, Milestone, Measurement, AmendmentInput and the exact policy-selection fields; conditional completion/adoption checks above also apply beyond simple field validation.
 
 Technical specifications
 
 Runtime and storage
 
-The 1.9.1.1 physical Station camera and microphone test applies only to that historical release. Current Windows 1.13.0.1 acceptance is documented in the release summary. Its native shell uses Rust 2021, Tauri 2 and Microsoft WebView2; browser assets are JavaScript built with Vite 8.1.6. This describes the native desktop frontend; Station has a separate React operator, specified below or in its product manual. Canonical business workflows use bundled CPython 3.13.5, FastAPI, Pydantic, SQLAlchemy and Alembic, with PostgreSQL 17 / PostGIS and managed original files. Bundled dependency versions are recorded with the release evidence. Package minimum Python requirements can differ from the bundled executable; the metadata reference preserves both. No stack rewrite is implied by the beta label.
+The 1.9.1.1 physical Station camera and microphone test applies only to that historical release. Current Windows 1.13.0.1 acceptance is documented in the release summary. Its native shell uses Rust 2021, Tauri 2 and Microsoft WebView2; browser assets are JavaScript built with Vite 8.4.2. This describes the native desktop frontend; Station has a separate React operator, specified below or in its product manual. Canonical business workflows use bundled CPython 3.13.5, FastAPI, Pydantic, SQLAlchemy and Alembic, with PostgreSQL 17 / PostGIS and managed original files. Bundled dependency versions are recorded with the release evidence. Package minimum Python requirements can differ from the bundled executable; the metadata reference preserves both. No stack rewrite is implied by the beta label.
 
 The native transport is fixed to loopback 127.0.0.1:15480; PostgreSQL uses the configured local runtime port (default 15432). Optional local model service defaults to 127.0.0.1:15434. Those are deployment defaults, not internet endpoints. The runtime has health, module and readiness endpoints; readiness is stronger than process existence. The task queue is the existing local Core task infrastructure, not an assertion that a separate Redis service is required for this desktop composition.
 
-The default native profile is %LOCALAPPDATA%\CivicSuite; the historical directory name remains part of compatibility. Do not rename it to Townlight. A configured TOWNLIGHT_PROFILE_ROOT must be absolute. Local configuration and secrets live under that profile; protected managed files and database state must be backed up coherently. Source/runtime identity is distinct from a product’s display label.
+The default native profile is the application-data folder Townlight creates for your Windows account; the historical directory name remains part of compatibility. Do not rename it. A configured TOWNLIGHT_PROFILE_ROOT must be absolute. Local configuration and secrets live under that profile; protected managed files and database state must be backed up coherently. Source/runtime identity is distinct from a product’s display label.
 
 Data and consistency
 
@@ -237,7 +237,7 @@ Configuration and administration
 
 Native deployment configuration
 
-Use Setup, Settings and System Health for supported staff operation. Administrators provision folders, backup storage, named accounts and the city profile. Select inspections-preview for the bounded desktop composition, including Access and Notice. Station remains a separate service boundary. Do not use a standalone product’s demo server as a substitute for the installed workspace.
+Use Setup, Settings and System Health for supported staff operation. Administrators provision folders, backup storage, named accounts and the city profile. Select the profile labeled Townlight Inspections candidate (it installs all 22 modules) for the bounded desktop composition, including Access and Notice. Station remains a separate service boundary. Do not use a standalone product’s demo server as a substitute for the installed workspace.
 
 Technical deployments use TOWNLIGHT_PRODUCT_PROFILE, TOWNLIGHT_PROFILE_ROOT, DATABASE_URL, TOWNLIGHT_RUNTIME_PORT, PORTAL_MODE and the runtime-managed secret files. Treat database URLs and native session proofs as secrets. The installed native domain runtime explicitly refuses non-loopback binding. PORTAL_MODE=private is the accepted posture; changing it does not by itself commission an internet portal, authentication provider or reverse proxy.
 
@@ -257,7 +257,7 @@ Trusted local HTTP example
 
 An administrator/developer can inspect an already-configured isolated runtime from a trusted local process. This PowerShell example reads the signed-in synthetic profile’s existing proof into memory; it does not create a user, seed a session, reveal the proof in output or bypass a permission check. Do not use real city data in development examples. A read response does not prove approval or publication.
 
-    $profilePath = Join-Path $env:LOCALAPPDATA 'CivicSuite'
+    $profilePath = '<your Townlight native profile folder>'
     $sessionPath = Join-Path $profilePath 'config\local-session.json'
     $session = Get-Content -LiteralPath $sessionPath -Raw | ConvertFrom-Json
     $headers = @{ 'X-Townlight-Session' = $session.session_hash }
@@ -272,7 +272,7 @@ A synthetic write with subsequent readback
 
 This example demonstrates the existing Meetings HTTP contract in an isolated exercise. It is intentionally fictional. It does not start a service. Its authentication setup is included so it can be run independently under the signed-in synthetic account. If a write times out, inspect current records before repeating it.
 
-    $profilePath = Join-Path $env:LOCALAPPDATA 'CivicSuite'
+    $profilePath = '<your Townlight native profile folder>'
     $sessionPath = Join-Path $profilePath 'config/local-session.json'
     $session = Get-Content -LiteralPath $sessionPath -Raw | ConvertFrom-Json
     $headers = @{ 'X-Townlight-Session' = $session.session_hash }
@@ -300,7 +300,7 @@ MCP and automation boundary
 
 No direct product MCP server is exposed by the accepted Townlight desktop or Station boundary. Do not configure an invented townlight mcp command or assume an AI client has staff permissions. The integration surfaces for this beta are native IPC, the documented HTTP APIs, source bundle imports, exact exports and the existing Station CLI.
 
-The bundled transcription code includes a TextFlowKit MCP adapter as a separate source capability. It offers job-based transcribe_media, get_transcript, list_jobs, get_job_status and export_transcript, and additional tools declared in that adapter. It uses stdio first and optional Streamable HTTP, with the MCP SDK as an optional extra. It is not automatically launched, authenticated as Townlight staff or accepted as a Townlight product MCP deployment. This documentation does not add such a service.
+The bundled transcription code includes a optional transcription adapter as a separate source capability. It offers job-based transcribe_media, get_transcript, list_jobs, get_job_status and export_transcript, and additional tools declared in that adapter. It uses stdio first and optional Streamable HTTP, with the MCP SDK as an optional extra. It is not automatically launched, authenticated as Townlight staff or accepted as a Townlight product MCP deployment. This documentation does not add such a service.
 
 For a transcription client already provisioned separately, an illustrative tool call is:
 
@@ -356,7 +356,9 @@ Troubleshooting
 
 Verified workflows and limits
 
-The table records selected synthetic workflows from the original Windows 1.6.0.1 Beta 1 Sandbox run. Station’s later delivery has separate Windows 1.6.0.1 acceptance. See the Windows 1.8.0.1 acceptance summary for the workflows and upgrade path exercised on the previous 1.8.0.1 MSI.
+Earlier release: Windows 1.6.0.1 Beta 1
+
+The table lists selected synthetic workflows recorded in the original Windows 1.6.0.1 Beta 1 Sandbox run. Station’s later delivery had separate Windows 1.6.0.1 acceptance. The Windows 1.8.0.1 acceptance summary recorded the workflows and upgrade path exercised on the previous 1.8.0.1 MSI.
 
   ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   Product                 Recorded result         Precisely exercised
@@ -365,7 +367,7 @@ The table records selected synthetic workflows from the original Windows 1.6.0.1
 
   ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-The Windows 1.8.0.1 acceptance covers the tested installation paths and selected synthetic workflows, including Boards & Commissions, Contracts, and Procurement. Earlier results apply to their original builds. City field acceptance, physical equipment and network commissioning, Station automatic provisioning, and comprehensive UI and role coverage remain outside the 1.8.0.1 checks.
+The Windows 1.8.0.1 acceptance covered the tested installation paths and selected synthetic workflows, including Boards & Commissions, Contracts, and Procurement. Earlier results applied to their original builds. City field acceptance, physical equipment and network commissioning, Station automatic provisioning, and comprehensive UI and role coverage were outside the 1.8.0.1 checks.
 
 Terms of service and license
 
@@ -405,7 +407,7 @@ Use the project’s existing SUPPORT and SECURITY guidance for its matching repo
 
 Ending a beta exercise and document changes
 
-When an organization ends testing, it controls retention/export and removes access according to its policy. Uninstall may retain data; back up and inspect the selected removal options. Ending an exercise does not revoke rights already granted by Apache-2.0. Later software/documentation versions must identify their changed candidate and scope; historical receipts retain their original identities. These terms do not claim that a city has accepted a contract merely by reading a manual.
+When an organization ends testing, it controls retention/export and removes access according to its policy. Uninstall may retain data; back up and inspect the selected removal options. Ending an exercise does not revoke rights already granted by Apache-2.0. Later software/documentation versions must identify their changed release and scope; historical receipts retain their original identities. These terms do not claim that a city has accepted a contract merely by reading a manual.
 
 Glossary
 
@@ -416,7 +418,7 @@ Glossary
 
   Canonical record                    The owning product’s retained identity and saved version, rather than an editable copied label.
 
-  Composition                         The selected set of desktop modules; inspections-preview, the profile Windows 1.13.0.1 installs, includes all 22 modules.
+  Composition                         The selected set of desktop modules; the profile labeled Townlight Inspections candidate (it installs all 22 modules) is the profile Windows 1.13.0.1 installs.
 
   Corresponding source                The source/build material matching the delivered covered program, subject to its license.
 
@@ -503,15 +505,15 @@ Workflow subject index
 
 Source package installation
 
-Use locally built wheels from the exact component sources in the corresponding-source companion and verify their hashes. Do not relabel historical release assets. Installation of these Python packages is a developer/package check; the signed Windows MSI and its installed acceptance remain separate.
+Use locally built wheels from the exact component sources in the corresponding-source companion and verify their hashes. Do not relabel historical release assets. **Developer and package-maintainer check only.** Installing these Python packages from locally built wheels is a developer/package check; the signed Windows MSI and its installed acceptance remain separate.
 
 In a new Windows virtual environment, replace the example wheel-directory path with your locally built wheel directory from the matching pinned source and verify its SHA256 manifest:
 
     python -m venv .venv
     .\.venv\Scripts\Activate.ps1
-    $candidateWheels = (Resolve-Path 'C:\path\to\candidate-wheels').Path
-    python -m pip install (Join-Path $candidateWheels 'townlight_core-1.3.0.dev4-py3-none-any.whl')
-    python -m pip install (Join-Path $candidateWheels 'townlight_planning-0.4.0.dev2-py3-none-any.whl')
+    $wheelDir = (Resolve-Path '<built-wheel-directory>').Path
+    python -m pip install (Join-Path $wheelDir 'townlight_core-1.3.0.dev4-py3-none-any.whl')
+    python -m pip install (Join-Path $wheelDir 'townlight_planning-0.4.0.dev2-py3-none-any.whl')
     python -c "import townlight_planning; from importlib.metadata import version; print(version('townlight-planning'))"
 
 Expected principal import: townlight_planning; expected distribution version: 0.4.0.dev2. For standalone component workflow testing, use a fresh empty database and profile. These component commands do not perform a Windows MSI upgrade. See First run for the supported Windows upgrade.
@@ -522,4 +524,4 @@ Current owned code is Apache-2.0. Preserve full license, matching corresponding 
 
 Earlier documentation
 
-Previous editions are retained under docs/history/pre-townlight-beta-1/. They describe their original software and license grants. Use the current manual for Townlight for Windows 1.13.0.1.
+Earlier editions are kept for historical reference. They describe their original software and license grants. Use the current manual for Townlight for Windows 1.13.0.1.
