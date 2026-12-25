@@ -16,7 +16,7 @@ Acceptance used synthetic data and a test portal on the physical Windows host wi
 
 Townlight for Windows 1.13.0.2 (signed public beta)
 
-Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
+Earlier release: Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 supported source/format pairs. Installed Windows Sandbox checks exercised preview, save and durable readback using public captures and fixtures, plus the documented Townlight handoffs. These checks do not establish automatic discovery on every live portal or a complete retest of every module.
 
 - <a href="https://townlight.github.io/manuals/planning.html#townlight-planning-manual" id="toc-townlight-planning-manual">Townlight Planning Manual</a>
   - <a href="https://townlight.github.io/manuals/planning.html#contents" id="toc-contents">Contents</a>
