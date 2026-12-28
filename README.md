@@ -1,3 +1,5 @@
+Townlight Plan, in the Townlight for Windows public beta, helps town planning staff connect adopted policy, analysis and progress. [A Fork Commons project](https://forkcommons.org/townlight.html#shipping-now).
+
 ## Windows 1.13.0.3 current release
 
 Townlight for Windows 1.13.0.3 is the current signed public beta. See the [release notes](https://github.com/townlight/townlight/releases/tag/townlight-windows-v1.13.0.3) and [acceptance record](https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/ACCEPTANCE-Windows-1.13.0.3.md).
