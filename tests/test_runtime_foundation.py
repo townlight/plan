@@ -18,7 +18,7 @@ def test_package_development_version() -> None:
 
 def test_private_candidate_pins_tested_core_wheel() -> None:
     data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
-    assert "townlight-core==1.3.0.dev5" in data["project"]["dependencies"]
+    assert "townlight-core==1.3.0.dev6" in data["project"]["dependencies"]
     assert data["project"]["version"] == townlight_planning.__version__
 
 
@@ -27,7 +27,7 @@ def test_ci_workflows_use_current_townlight_core_release_wheel() -> None:
         text = path.read_text(encoding="utf-8")
         pin = json.loads((ROOT / "config/core-source.json").read_text(encoding="utf-8"))
         assert pin["distribution"] == "townlight-core"
-        assert pin["version"] == "1.3.0.dev5"
+        assert pin["version"] == "1.3.0.dev6"
         assert len(pin["commit"]) == 40 and all(c in "0123456789abcdef" for c in pin["commit"])
         assert "python scripts/install-core-candidate.py" in text, path
         assert "core/archive/" not in text and "core/releases/download/" not in text, path
@@ -41,10 +41,12 @@ def test_root_endpoint_states_runtime_boundary() -> None:
 
     assert payload["name"] == "TownlightPlanning"
     assert payload["version"] == "0.4.0.dev2"
-    assert payload["status"] == "Opt-in staff beta preparation; not a published installer"
+    assert payload["status"] == "Opt-in staff beta; ships in the signed Townlight for Windows 1.13.0.3 MSI"
     assert "staff-only local source-bundle imports" in payload["message"]
     assert "versioned policies" in payload["message"]
     assert "does not make official planning determinations" in payload["message"]
+    assert "Townlight Planning 0.4.0.dev2" in payload["message"]
+    assert "signed beta delivery remains pending" not in payload["message"]
     assert payload["next_step"].startswith("Run explicit migrations")
 
 
@@ -56,7 +58,7 @@ def test_health_endpoint_reports_versions() -> None:
     assert payload["status"] == "ok"
     assert payload["service"] == "townlight_planning"
     assert payload["version"] == "0.4.0.dev2"
-    assert payload["townlight_core_version"] == "1.3.0.dev5"
+    assert payload["townlight_core_version"] == "1.3.0.dev6"
 
 
 def test_release_gate_prefers_native_unix_python_before_windows_launcher() -> None:
