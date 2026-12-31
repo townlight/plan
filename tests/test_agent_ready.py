@@ -1087,3 +1087,67 @@ def test_trailing_newline_path_cannot_bypass_public_policy_or_rate_limit() -> No
     second_page = other.get("/townlight_planning%0A")
     assert second_page.status_code == 429
     assert second_page.json()["error"]["code"] == "public_rate_limited"
+def test_trailing_slash_root_path_enforces_public_policy_rate_limit_and_mcp() -> None:
+    # Real uvicorn builds scope['path'] as root_path + request path. With a
+    # trailing-slash root_path ("--root-path /planning/") that yields a
+    # double slash ("//townlight_planning"), which must still normalize to
+    # the public app path so the OFF switch, rate limit, and MCP gate hold.
+    operator_client = _operator_client()
+    minted = operator_client.post(
+        "/api/v1/agent/tokens",
+        headers=STAFF_HEADERS,
+        json={"name": "trailing-slash-root-agent", "scopes": ["read"]},
+    )
+    assert minted.status_code == 201, minted.text
+    token = minted.json()["bearer_token"]
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"delegated_agents_enabled": True, "public_agents_enabled": False},
+    )
+    assert off.status_code == 200
+
+    prefixed = TestClient(app, client=("198.51.100.31", 50000), root_path="/planning/")
+    for path in (
+        "/planning//townlight_planning",
+        "/planning//llms.txt",
+        "/planning//api/v1/public/openapi.json",
+        "/planning//api/v1/townlight_planning/public/plan-explore",
+        "/planning//api/v1/townlight_planning/plans/navigator",
+    ):
+        response = prefixed.get(path)
+        assert response.status_code == 403, (path, response.text)
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+    for path, payload in PUBLIC_POST_ROUTES.items():
+        response = prefixed.post("/planning" + path, json=payload)
+        assert response.status_code == 403, (path, response.text)
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+
+    mcp = prefixed.post(
+        "/planning//api/v1/agent/mcp",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+    )
+    assert mcp.status_code == 200, mcp.text
+    assert {tool["name"] for tool in mcp.json()["result"]["tools"]} == {"planning_health"}
+
+    enabled = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": True, "rate_limit_per_minute": 1},
+    )
+    assert enabled.status_code == 200
+    app.state.public_rate_limiter.reset()
+    limited = TestClient(app, client=("198.51.100.32", 50000), root_path="/planning/")
+    first = limited.post(
+        "/planning//api/v1/townlight_planning/policies/lookup",
+        json=PUBLIC_POST_ROUTES["/api/v1/townlight_planning/policies/lookup"],
+    )
+    assert first.status_code != 429, first.text
+    for _ in range(2):
+        blocked = limited.post(
+            "/planning//api/v1/townlight_planning/policies/lookup",
+            json=PUBLIC_POST_ROUTES["/api/v1/townlight_planning/policies/lookup"],
+        )
+        assert blocked.status_code == 429, blocked.text
+        assert blocked.json()["error"]["code"] == "public_rate_limited"

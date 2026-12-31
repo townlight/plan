@@ -306,7 +306,7 @@ def mount_planning_agent_ready(app: FastAPI) -> AgentAccessStore:
     async def _human_only_gate(request: Request, call_next: Any) -> Any:
         raw_path = (request.scope.get("path") or request.url.path).removesuffix("\n")
         root_path = request.scope.get("root_path") or ""
-        app_path = strip_root_prefix(raw_path, root_path)
+        app_path = "/" + strip_root_prefix(raw_path, root_path).lstrip("/")
         if not is_public_agent_read_path(app_path):
             try:
                 assert_human_only_route(request)
@@ -318,7 +318,7 @@ def mount_planning_agent_ready(app: FastAPI) -> AgentAccessStore:
     async def _public_policy_and_rate_limit(request: Request, call_next: Any) -> Any:
         raw_path = (request.scope.get("path") or request.url.path).removesuffix("\n")
         root_path = request.scope.get("root_path") or ""
-        app_path = strip_root_prefix(raw_path, root_path)
+        app_path = "/" + strip_root_prefix(raw_path, root_path).lstrip("/")
         if not is_public_agent_read_path(app_path) or app_path in _SELF_HANDLED_PATHS:
             return await call_next(request)
         enforce_policy = app_path in _RATE_LIMITED_DISCOVERY_PATHS or matches_public_path(
