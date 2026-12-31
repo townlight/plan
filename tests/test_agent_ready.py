@@ -1087,6 +1087,8 @@ def test_trailing_newline_path_cannot_bypass_public_policy_or_rate_limit() -> No
     second_page = other.get("/townlight_planning%0A")
     assert second_page.status_code == 429
     assert second_page.json()["error"]["code"] == "public_rate_limited"
+
+
 def test_trailing_slash_root_path_enforces_public_policy_rate_limit_and_mcp() -> None:
     # Real uvicorn builds scope['path'] as root_path + request path. With a
     # trailing-slash root_path ("--root-path /planning/") that yields a
@@ -1119,7 +1121,7 @@ def test_trailing_slash_root_path_enforces_public_policy_rate_limit_and_mcp() ->
         assert response.status_code == 403, (path, response.text)
         assert response.json()["error"]["code"] == "public_agents_disabled"
     for path, payload in PUBLIC_POST_ROUTES.items():
-        response = prefixed.post("/planning" + path, json=payload)
+        response = prefixed.post("/planning/" + path, json=payload)
         assert response.status_code == 403, (path, response.text)
         assert response.json()["error"]["code"] == "public_agents_disabled"
 
@@ -1151,3 +1153,103 @@ def test_trailing_slash_root_path_enforces_public_policy_rate_limit_and_mcp() ->
         )
         assert blocked.status_code == 429, blocked.text
         assert blocked.json()["error"]["code"] == "public_rate_limited"
+
+
+class _UvicornRootPath:
+    """Simulate uvicorn setting scope['path'] = root_path + request path."""
+
+    def __init__(self, app: Any, root_path: str) -> None:
+        self.app = app
+        self.root_path = root_path
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope["type"] == "http":
+            scope = dict(scope)
+            scope["root_path"] = self.root_path
+            scope["path"] = self.root_path + scope["path"]
+        await self.app(scope, receive, send)
+
+
+def test_newline_template_segment_cannot_bypass_public_policy_or_rate_limit() -> None:
+    # A newline-only path parameter (``%0A``) still matches the public route
+    # template. The middleware must treat it as public so the OFF switch and
+    # rate limit apply instead of stripping the newline into a non-public path.
+    operator_client = _operator_client()
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": False},
+    )
+    assert off.status_code == 200
+
+    client = _client("198.51.100.44")
+    for path in (
+        "/api/v1/townlight_planning/public/policy/rev/%0A",
+        "/api/v1/townlight_planning/policy-sources/rev/documents/%0A",
+    ):
+        response = client.get(path)
+        assert response.status_code == 403, (path, response.text)
+        assert response.json()["error"]["code"] == "public_agents_disabled"
+
+    enabled = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": True, "rate_limit_per_minute": 1},
+    )
+    assert enabled.status_code == 200
+    app.state.public_rate_limiter.reset()
+
+    limited_client = _client("198.51.100.45")
+    first = limited_client.get("/api/v1/townlight_planning/public/policy/rev/%0A")
+    assert first.status_code != 429, first.text
+    for _ in range(2):
+        limited = limited_client.get("/api/v1/townlight_planning/public/policy/rev/%0A")
+        assert limited.status_code == 429, limited.text
+        assert limited.json()["error"]["code"] == "public_rate_limited"
+
+    other = _client("198.51.100.46")
+    first_document = other.get("/api/v1/townlight_planning/policy-sources/rev/documents/%0A")
+    assert first_document.status_code != 429, first_document.text
+    second_document = other.get("/api/v1/townlight_planning/policy-sources/rev/documents/%0A")
+    assert second_document.status_code == 429, second_document.text
+    assert second_document.json()["error"]["code"] == "public_rate_limited"
+
+
+def test_odd_root_path_values_enforce_public_policy_and_rate_limit() -> None:
+    operator_client = _operator_client()
+    off = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": False},
+    )
+    assert off.status_code == 200
+
+    for index, root_path in enumerate(("planning", "planning/", "//planning", "/a//b")):
+        wrapped = _UvicornRootPath(app, root_path)
+        client = TestClient(wrapped, client=(f"198.51.100.{60 + index}", 50000))
+        for path in ("/", "/townlight_planning", "/api/v1/townlight_planning/plans/navigator"):
+            response = client.get(path)
+            assert response.status_code == 403, (root_path, path, response.text)
+            assert response.json()["error"]["code"] == "public_agents_disabled"
+        post_response = client.post(
+            "/api/v1/townlight_planning/policies/lookup",
+            json=PUBLIC_POST_ROUTES["/api/v1/townlight_planning/policies/lookup"],
+        )
+        assert post_response.status_code == 403, (root_path, post_response.text)
+        assert post_response.json()["error"]["code"] == "public_agents_disabled"
+
+    enabled = operator_client.put(
+        "/api/v1/agent/policy",
+        headers=STAFF_HEADERS,
+        json={"public_agents_enabled": True, "rate_limit_per_minute": 1},
+    )
+    assert enabled.status_code == 200
+    for index, root_path in enumerate(("planning", "planning/", "//planning", "/a//b")):
+        app.state.public_rate_limiter.reset()
+        wrapped = _UvicornRootPath(app, root_path)
+        client = TestClient(wrapped, client=(f"198.51.100.{70 + index}", 50000))
+        first = client.get("/townlight_planning")
+        assert first.status_code == 200, (root_path, first.text)
+        second = client.get("/townlight_planning")
+        assert second.status_code == 429, (root_path, second.text)
+        assert second.json()["error"]["code"] == "public_rate_limited"

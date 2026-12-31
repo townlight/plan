@@ -116,6 +116,18 @@ for file in README.txt USER-MANUAL.txt; do
     echo "VERIFY-DOCS: missing Agent-Ready Standard v1.0 TOC entry in $file"
     exit 1
   fi
+  if ! awk '
+    BEGIN { contents = 0; bad = 0; ok = 0 }
+    /^Contents$/ { contents = 1; next }
+    contents == 0 && $0 == "- Agent-Ready Standard v1.0" { bad = 1 }
+    contents == 1 && $0 == "- Architecture" {
+      if ((getline a) > 0 && a == "- Agent-Ready Standard v1.0" && (getline b) > 0 && b == "- Exploration initiatives and amendments") ok = 1
+    }
+    END { exit !(ok && !bad) }
+  ' "$file"; then
+    echo "VERIFY-DOCS: Agent-Ready Standard v1.0 TOC placement is wrong in $file"
+    exit 1
+  fi
 done
 
 for file in README.md USER-MANUAL.md; do

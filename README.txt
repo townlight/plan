@@ -28,7 +28,6 @@ Earlier release: Windows 1.8.1.1 added shared meeting imports for 31 source fami
   - Daily workflow
   - Connected workflows
   - Architecture
-- Agent-Ready Standard v1.0
   - Agent-Ready Standard v1.0
   - Exploration initiatives and amendments
   - Technical specifications
@@ -64,6 +63,7 @@ Contents
 - Daily workflow
 - Connected workflows
 - Architecture
+- Agent-Ready Standard v1.0
 - Exploration initiatives and amendments
 - Technical specifications
 - Configuration and administration

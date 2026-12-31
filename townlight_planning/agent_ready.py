@@ -13,6 +13,7 @@ from fastapi import FastAPI, Request
 from fastapi.routing import APIRoute, request_response
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse, PlainTextResponse, Response
+from starlette.routing import get_route_path
 from townlight_core.agent_ready import (
     AgentAccessStore,
     HumanOnlyAccessError,
@@ -26,7 +27,6 @@ from townlight_core.agent_ready.openapi import (
     DEFAULT_PRIVATE_PREFIXES,
     DEFAULT_PUBLIC_PREFIXES,
     matches_public_path,
-    strip_root_prefix,
 )
 
 ENV_PREFIX = "TOWNLIGHT_PLANNING"
@@ -101,9 +101,9 @@ _LLMS_STATUS_SECTION = (
     "`/api/v1/townlight_planning/context/zoning`, "
     "`/api/v1/townlight_planning/consistency/check`, "
     "`/api/v1/townlight_planning/integrations/mock`, and "
-    "`/api/v1/townlight_planning/policies/search`) for human visitors until it is turned back "
-    "on; `/health` and `/robots.txt` remain available, and the staff-only planning routes keep "
-    "working.\n"
+    "`/api/v1/townlight_planning/policies/search`) for human visitors and for staff-key calls on "
+    "those shared public routes until it is turned back on; `/health` and `/robots.txt` remain "
+    "available, and the staff-only planning routes keep working.\n"
     "- Public rate limiting uses one shared per-client bucket across discovery (`/llms.txt`, "
     "`/api/v1/public/openapi.json`) and the public routes (`/`, `/townlight_planning`, the "
     "public plan-explore GET routes, and the public planning compute POST routes).\n"
@@ -289,6 +289,16 @@ def _wrap_llms_route(app: FastAPI) -> None:
         return
 
 
+def _request_app_paths(request: Request) -> tuple[str, str]:
+    """Return the router path and normalized public app path for a request."""
+    route_path = get_route_path(request.scope)
+    if is_public_agent_read_path(route_path):
+        return route_path, route_path
+    raw_path = route_path.removesuffix("\n")
+    app_path = "/" + raw_path.lstrip("/")
+    return raw_path, app_path
+
+
 def mount_planning_agent_ready(app: FastAPI) -> AgentAccessStore:
     """Mount Level 0-3 Agent-Ready discovery, policy, MCP, and audit routes."""
     from townlight_planning import __version__
@@ -304,9 +314,7 @@ def mount_planning_agent_ready(app: FastAPI) -> AgentAccessStore:
 
     @app.middleware("http")
     async def _human_only_gate(request: Request, call_next: Any) -> Any:
-        raw_path = (request.scope.get("path") or request.url.path).removesuffix("\n")
-        root_path = request.scope.get("root_path") or ""
-        app_path = "/" + strip_root_prefix(raw_path, root_path).lstrip("/")
+        _raw_path, app_path = _request_app_paths(request)
         if not is_public_agent_read_path(app_path):
             try:
                 assert_human_only_route(request)
@@ -316,9 +324,7 @@ def mount_planning_agent_ready(app: FastAPI) -> AgentAccessStore:
 
     @app.middleware("http")
     async def _public_policy_and_rate_limit(request: Request, call_next: Any) -> Any:
-        raw_path = (request.scope.get("path") or request.url.path).removesuffix("\n")
-        root_path = request.scope.get("root_path") or ""
-        app_path = "/" + strip_root_prefix(raw_path, root_path).lstrip("/")
+        raw_path, app_path = _request_app_paths(request)
         if not is_public_agent_read_path(app_path) or app_path in _SELF_HANDLED_PATHS:
             return await call_next(request)
         enforce_policy = app_path in _RATE_LIMITED_DISCOVERY_PATHS or matches_public_path(
@@ -326,7 +332,6 @@ def mount_planning_agent_ready(app: FastAPI) -> AgentAccessStore:
             allowed_exact=_ALLOWED_EXACT,
             allowed_prefixes=_ALLOWED_PREFIXES,
             denied_prefixes=_DENIED_PREFIXES,
-            root_path=root_path,
         )
         if not enforce_policy:
             return await call_next(request)
