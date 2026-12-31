@@ -24,6 +24,7 @@ Windows 1.8.1.1 added shared meeting imports for 31 source families, with 34 sup
   - <a href="https://townlight.github.io/manuals/planning.html#daily-workflow" id="toc-daily-workflow">Daily workflow</a>
   - <a href="https://townlight.github.io/manuals/planning.html#connected-workflows" id="toc-connected-workflows">Connected workflows</a>
   - <a href="https://townlight.github.io/manuals/planning.html#architecture" id="toc-architecture">Architecture</a>
+  - <a href="https://townlight.github.io/manuals/planning.html#agent-ready-standard-v10" id="toc-agent-ready-standard-v10">Agent-Ready Standard v1.0</a>
   - <a href="https://townlight.github.io/manuals/planning.html#exploration-initiatives-and-amendments" id="toc-exploration-initiatives-and-amendments">Exploration initiatives and amendments</a>
   - <a href="https://townlight.github.io/manuals/planning.html#technical-specifications" id="toc-technical-specifications">Technical specifications</a>
   - <a href="https://townlight.github.io/manuals/planning.html#configuration-and-administration" id="toc-configuration-and-administration">Configuration and administration</a>
@@ -59,6 +60,7 @@ The release acceptance summary and corresponding-source archive identify the exa
 - [Daily workflow](https://townlight.github.io/manuals/planning.html#daily-workflow)
 - [Connected workflows](https://townlight.github.io/manuals/planning.html#connected-workflows)
 - [Architecture](https://townlight.github.io/manuals/planning.html#architecture)
+- [Agent-Ready Standard v1.0](https://townlight.github.io/manuals/planning.html#agent-ready-standard-v10)
 - [Exploration initiatives and amendments](https://townlight.github.io/manuals/planning.html#exploration-initiatives-and-amendments)
 - [Technical specifications](https://townlight.github.io/manuals/planning.html#technical-specifications)
 - [Configuration and administration](https://townlight.github.io/manuals/planning.html#configuration-and-administration)
@@ -187,6 +189,45 @@ Existing initiative/amendment persistence is included. A draft amendment does no
 </figure>
 
 The drawing shows the principal staff/evidence path. Native commands carry trusted identity to Python business services; PostgreSQL and retained original files hold durable state. A downstream copy does not silently transfer decision authority. Station has its own configured authority/media boundary, database and mutable files. The connected-workflow text supplies the drawing’s reading order and accessibility alternative.
+
+## Agent-Ready Standard v1.0
+
+Townlight Planning implements the [ForkCommons Agent-Ready Standard v1.0](https://github.com/forkcommons/.github/blob/main/docs/AGENT-READY-STANDARD.md).
+
+### For Non-Technical Users
+
+Townlight Planning publishes a small public discovery surface for automated assistants: `/robots.txt`, `/llms.txt`, and a read-only OpenAPI description at `/api/v1/public/openapi.json`. Public live-agent read access is on by default; AI training crawlers are off by default. This is on unreleased `main`. The Windows 1.13.0.3 MSI does not include it.
+
+Staff can turn public-agent access on or off and set a per-minute rate limit through the authenticated Agent Access API (`/api/v1/agent/policy`). These Agent Access controls are API-only on unreleased `main` (a dedicated Agent Access UI panel or CLI is pending). Delegated agent access is off until a staff operator mints a scoped `tl_agent_...` Bearer token and enables it.
+
+### For IT and Technical Staff
+
+- Discovery endpoints: `GET /robots.txt`, `GET /llms.txt`, `GET /api/v1/public/openapi.json`.
+- Public routes (policy and shared per-client rate limit): `GET /`, `GET /townlight_planning`, `GET /api/v1/townlight_planning/public/plan-explore`, `GET /api/v1/townlight_planning/public/policy/{revision_id}/{policy_id}`, `GET /api/v1/townlight_planning/plans/navigator`, `GET /api/v1/townlight_planning/policy-sources/{revision_id}/documents/{document_id}`, and the public planning compute POST routes `POST /api/v1/townlight_planning/policies/lookup`, `POST /api/v1/townlight_planning/questions/answer`, `POST /api/v1/townlight_planning/plans/synthesis`, `POST /api/v1/townlight_planning/context/townlight_meetings`, `POST /api/v1/townlight_planning/context/zoning`, `POST /api/v1/townlight_planning/consistency/check`, `POST /api/v1/townlight_planning/integrations/mock`, `POST /api/v1/townlight_planning/policies/search`.
+- Staff-only planning routes (agent tokens blocked; not public and not rate-limited): `POST /api/v1/townlight_planning/policies/ingest`, `POST /api/v1/townlight_planning/staff-analysis/draft`, `GET /api/v1/townlight_planning/staff-analysis/{analysis_id}`, `POST /api/v1/townlight_planning/export`, `POST /api/v1/townlight_planning/analyses`, `POST /api/v1/townlight_planning/analyses/{analysis_id}/revisions`, `GET /api/v1/townlight_planning/analyses/{analysis_id}`, `GET /api/v1/townlight_planning/analyses/{analysis_id}/history`, `POST /api/v1/townlight_planning/analyses/{analysis_id}/snapshots`, `GET /api/v1/townlight_planning/snapshots/{snapshot_id}`, `GET /api/v1/townlight_planning/snapshots/{snapshot_id}/export`, `POST /api/v1/townlight_planning/snapshots/{snapshot_id}/access-advice`, `POST /api/v1/townlight_planning/connections/search`, `POST /api/v1/townlight_planning/source-imports`, `GET /api/v1/townlight_planning/source-plans/{plan_id}/history`, `GET /api/v1/townlight_planning/source-revisions/{revision_id}`, `GET /api/v1/townlight_planning/source-revisions/{revision_id}/documents/{document_id}`, `POST /api/v1/townlight_planning/initiatives`, `POST /api/v1/townlight_planning/initiatives/{item_id}/revisions`, `POST /api/v1/townlight_planning/amendments`, `POST /api/v1/townlight_planning/amendments/{item_id}/revisions`, `GET /api/v1/townlight_planning/municipal-work/{item_id}/history`, `GET /api/v1/townlight_planning/progress/targets`, `GET /api/v1/townlight_planning/amendments/history`. The source, analysis, snapshot, connection, and municipal routes require the staff key (`X-Townlight-Planning-Staff-Key` matching `TOWNLIGHT_PLANNING_STAFF_API_KEY` with `X-Townlight-Planning-Role: staff`) and a configured `TOWNLIGHT_PLANNING_POLICY_DB_URL`; `policies/ingest` always requires the staff key (and returns `409`); `staff-analysis/draft` and `export` require the staff key outside `TOWNLIGHT_PLANNING_DEMO_MODE=1`; `GET staff-analysis/{analysis_id}` requires the staff key and database.
+- Operator controls (human staff-key session: `X-Townlight-Planning-Staff-Key` matching `TOWNLIGHT_PLANNING_STAFF_API_KEY` with `X-Townlight-Planning-Role: staff`; unconfigured 503, wrong role or missing/invalid key 403): `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`.
+- API docs and docs assets (`/openapi.json`, `/docs`, `/redoc`, `/docs/oauth2-redirect`): agent tokens blocked.
+- Delegated MCP endpoint: `POST /api/v1/agent/mcp` (JSON-RPC 2.0; default off; scoped `Authorization: Bearer tl_agent_...` tokens; tool `planning_health`).
+- Environment defaults: `TOWNLIGHT_PLANNING_PUBLIC_AGENTS_ENABLED` (default true), `TOWNLIGHT_PLANNING_AI_TRAINING_ALLOWED` (default false), `TOWNLIGHT_PLANNING_DELEGATED_AGENTS_ENABLED` (default false), and the rate-limit environment variable documented in `docs/AGENT-API.md` (default 60 per minute).
+- Behind a reverse proxy, start the app with `uvicorn --proxy-headers --forwarded-allow-ips=<gateway IP>` (never `*`) so per-client rate limits see the real client address.
+- See `docs/AGENT-API.md` for the full route and policy reference, and `install-manifest.json` for the Windows 1.13.0.3 Level 1 manifest.
+
+### Agent-Ready architecture
+
+```mermaid
+flowchart LR
+  Agent["Public agent or delegated MCP agent"] --> Disc["Discovery: /robots.txt, /llms.txt, /api/v1/public/openapi.json"]
+  Disc --> Public["Public routes: /, /health, /townlight_planning, public plan-explore GET routes, public compute POST routes"]
+  Agent --> MCP["POST /api/v1/agent/mcp (scoped Bearer token, default off)"]
+  Operator["Human operator (staff key)"] --> Controls["Agent Access API (policy, tokens, audit)"]
+  Controls --> Sidecar["Agent Access sidecar (policy, tokens, audit log)"]
+  Sidecar --> Gate["Public-agent OFF switch and shared rate limit"]
+  Gate --> Public
+  Sidecar --> MCP
+  Public --> Core["Townlight Core 1.3.0.dev5"]
+  MCP --> Core
+  Controls --> Core
+```
 
 ## Exploration initiatives and amendments
 
