@@ -1,0 +1,46 @@
+# Townlight Planning
+
+> Comprehensive-plan policy lookup and cited planning analysis support for Townlight.
+
+Version: 0.4.0.dev2
+Standard: ForkCommons Agent-Ready Standard v1.0
+- Public agent read access (ai-input): on
+- AI model training crawlers (ai-train): off
+
+## Public Read-Only & Discovery
+- OpenAPI (public routes only): `/api/v1/public/openapi.json`
+- Crawler policy: `/robots.txt`
+- `/health`
+- `/`
+- `/townlight_planning`
+- `/api/v1/townlight_planning/public/plan-explore`
+- `/api/v1/townlight_planning/public/policy/{revision_id}/{policy_id}`
+- `/api/v1/townlight_planning/plans/navigator`
+- `/api/v1/townlight_planning/policy-sources/{revision_id}/documents/{document_id}`
+- POST `/api/v1/townlight_planning/policies/lookup`
+- POST `/api/v1/townlight_planning/questions/answer`
+- POST `/api/v1/townlight_planning/plans/synthesis`
+- POST `/api/v1/townlight_planning/context/townlight_meetings`
+- POST `/api/v1/townlight_planning/context/zoning`
+- POST `/api/v1/townlight_planning/consistency/check`
+- POST `/api/v1/townlight_planning/integrations/mock`
+- POST `/api/v1/townlight_planning/policies/search`
+
+## Delegated Agent Access (Operator-Controlled, Default Off)
+- MCP JSON-RPC endpoint: `POST /api/v1/agent/mcp` (requires scoped `Authorization: Bearer tl_agent_...` token and operator opt-in; operator controls are API-only on unreleased `main`, dedicated UI/CLI pending).
+- Operator controls (human operator session only; API-only on unreleased `main`, dedicated UI/CLI pending; requires the `X-Townlight-Planning-Staff-Key` staff key (`TOWNLIGHT_PLANNING_STAFF_API_KEY`) with `X-Townlight-Planning-Role: staff`): `/api/v1/agent/policy`, `/api/v1/agent/tokens`, `DELETE /api/v1/agent/tokens/{id}`, `/api/v1/agent/audit`.
+
+## Human-Only Gates
+- Policy changes, source imports, staff analyses, snapshot exports, and token administration require an authenticated human operator session and are blocked for agent Bearer tokens.
+- Staff-only planning routes (`POST /api/v1/townlight_planning/policies/ingest`, `POST /api/v1/townlight_planning/staff-analysis/draft`, `GET /api/v1/townlight_planning/staff-analysis/{analysis_id}`, `POST /api/v1/townlight_planning/export`, `POST /api/v1/townlight_planning/analyses`, `POST /api/v1/townlight_planning/analyses/{analysis_id}/revisions`, `GET /api/v1/townlight_planning/analyses/{analysis_id}`, `GET /api/v1/townlight_planning/analyses/{analysis_id}/history`, `POST /api/v1/townlight_planning/analyses/{analysis_id}/snapshots`, `GET /api/v1/townlight_planning/snapshots/{snapshot_id}`, `GET /api/v1/townlight_planning/snapshots/{snapshot_id}/export`, `POST /api/v1/townlight_planning/snapshots/{snapshot_id}/access-advice`, `POST /api/v1/townlight_planning/connections/search`, `POST /api/v1/townlight_planning/source-imports`, `GET /api/v1/townlight_planning/source-plans/{plan_id}/history`, `GET /api/v1/townlight_planning/source-revisions/{revision_id}`, `GET /api/v1/townlight_planning/source-revisions/{revision_id}/documents/{document_id}`, `POST /api/v1/townlight_planning/initiatives`, `POST /api/v1/townlight_planning/initiatives/{item_id}/revisions`, `POST /api/v1/townlight_planning/amendments`, `POST /api/v1/townlight_planning/amendments/{item_id}/revisions`, `GET /api/v1/townlight_planning/municipal-work/{item_id}/history`, `GET /api/v1/townlight_planning/progress/targets`, `GET /api/v1/townlight_planning/amendments/history`): agent tokens are blocked on all of them. The source, analysis, snapshot, connection, and municipal routes require the `X-Townlight-Planning-Staff-Key` staff key (`TOWNLIGHT_PLANNING_STAFF_API_KEY`) with `X-Townlight-Planning-Role: staff` and a configured `TOWNLIGHT_PLANNING_POLICY_DB_URL`; `policies/ingest` always requires the staff key, while `staff-analysis/draft` and `export` require the staff key outside `TOWNLIGHT_PLANNING_DEMO_MODE=1` and `GET staff-analysis/{analysis_id}` requires the staff key and database.
+- API docs (`/openapi.json`, `/docs`, `/redoc`, `/docs/oauth2-redirect`) are blocked for agent Bearer tokens.
+
+## Operator Control Surface Status
+- Agent Access policy, token, and audit controls are API-only on unreleased `main`; a dedicated Agent Access UI panel or CLI is pending. They require the `X-Townlight-Planning-Staff-Key` staff key (`TOWNLIGHT_PLANNING_STAFF_API_KEY`) with `X-Townlight-Planning-Role: staff`.
+- Turning public agent access off also returns 403 `public_agents_disabled` on the shared public routes (`/`, `/townlight_planning`, the public plan-explore GET routes, and the public planning compute POST routes `/api/v1/townlight_planning/policies/lookup`, `/api/v1/townlight_planning/questions/answer`, `/api/v1/townlight_planning/plans/synthesis`, `/api/v1/townlight_planning/context/townlight_meetings`, `/api/v1/townlight_planning/context/zoning`, `/api/v1/townlight_planning/consistency/check`, `/api/v1/townlight_planning/integrations/mock`, and `/api/v1/townlight_planning/policies/search`) for human visitors until it is turned back on; `/health` and `/robots.txt` remain available, and the staff-only planning routes keep working.
+- Public rate limiting uses one shared per-client bucket across discovery (`/llms.txt`, `/api/v1/public/openapi.json`) and the public routes (`/`, `/townlight_planning`, the public plan-explore GET routes, and the public planning compute POST routes).
+
+## References
+- Repository: https://github.com/townlight/plan
+- Documentation: https://townlight.github.io/manuals/planning.html
+- Agent API guide: https://github.com/townlight/plan/blob/main/docs/AGENT-API.md

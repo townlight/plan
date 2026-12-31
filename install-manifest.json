@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "product": "Townlight Planning",
+  "summary": "Comprehensive-plan policy lookup and cited planning analysis support for Townlight.",
+  "version": "1.13.0.3",
+  "license": "Apache-2.0",
+  "homepage": "https://townlight.github.io/products/planning/",
+  "repository": "https://github.com/townlight/plan",
+  "agent_readiness_level": 1,
+  "unreleased_main_level": 3,
+  "platforms": [
+    {
+      "os": "windows",
+      "arch": "x86_64",
+      "install_kind": "msi",
+      "download_url": "https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/Townlight-Windows-x64-1.13.0.3.msi",
+      "checksums_url": "https://github.com/townlight/townlight/releases/download/townlight-windows-v1.13.0.3/SHA256SUMS-Windows-1.13.0.3.txt",
+      "signature_note": "Authenticode-signed Townlight for Windows 1.13.0.3 MSI published on GitHub Releases; ships Townlight Planning 0.4.0.dev2 with Townlight Core 1.3.0.dev4.",
+      "silent_install": "msiexec /i Townlight-Windows-x64-1.13.0.3.msi /qn /norestart",
+      "headless_bootstrap": "powershell -NoProfile -Command \"$p = Start-Process msiexec -ArgumentList '/i Townlight-Windows-x64-1.13.0.3.msi /qn /norestart' -Wait -PassThru; exit $p.ExitCode\""
+    }
+  ],
+  "health_endpoints": [
+    "/health"
+  ],
+  "doctor_command": null,
+  "public_endpoints": {
+    "robots_txt": "/robots.txt",
+    "llms_txt": "/llms.txt",
+    "openapi_public": "/api/v1/public/openapi.json",
+    "api_base": "/api/v1/townlight_planning",
+    "mcp_public": null,
+    "mcp_agent": "/api/v1/agent/mcp"
+  },
+  "operator_controls": {
+    "public_agents_default": true,
+    "ai_training_default": false,
+    "delegated_agents_default": false,
+    "token_auth": "scoped-bearer",
+    "policy_endpoints": [
+      "/api/v1/agent/policy"
+    ],
+    "audit_endpoint": "/api/v1/agent/audit"
+  },
+  "human_only_gates": [
+    "Staff-only planning persistence routes (POST /api/v1/townlight_planning/source-imports, GET /api/v1/townlight_planning/source-plans/{plan_id}/history, GET /api/v1/townlight_planning/source-revisions/{revision_id}, GET /api/v1/townlight_planning/source-revisions/{revision_id}/documents/{document_id}, POST /api/v1/townlight_planning/analyses, POST /api/v1/townlight_planning/analyses/{analysis_id}/revisions, GET /api/v1/townlight_planning/analyses/{analysis_id}, GET /api/v1/townlight_planning/analyses/{analysis_id}/history, POST /api/v1/townlight_planning/analyses/{analysis_id}/snapshots, GET /api/v1/townlight_planning/snapshots/{snapshot_id}, GET /api/v1/townlight_planning/snapshots/{snapshot_id}/export, POST /api/v1/townlight_planning/snapshots/{snapshot_id}/access-advice, POST /api/v1/townlight_planning/connections/search, POST /api/v1/townlight_planning/initiatives, POST /api/v1/townlight_planning/initiatives/{item_id}/revisions, POST /api/v1/townlight_planning/amendments, POST /api/v1/townlight_planning/amendments/{item_id}/revisions, GET /api/v1/townlight_planning/municipal-work/{item_id}/history, GET /api/v1/townlight_planning/progress/targets, GET /api/v1/townlight_planning/amendments/history): agent tokens are blocked on all of them; every route requires the X-Townlight-Planning-Staff-Key staff key (TOWNLIGHT_PLANNING_STAFF_API_KEY) with X-Townlight-Planning-Role: staff and a configured TOWNLIGHT_PLANNING_POLICY_DB_URL",
+    "Staff-only planning ingest, draft, and export routes (POST /api/v1/townlight_planning/policies/ingest, POST /api/v1/townlight_planning/staff-analysis/draft, GET /api/v1/townlight_planning/staff-analysis/{analysis_id}, POST /api/v1/townlight_planning/export): agent tokens are blocked on all four; policies/ingest always requires the X-Townlight-Planning-Staff-Key staff key (TOWNLIGHT_PLANNING_STAFF_API_KEY) with X-Townlight-Planning-Role: staff and returns 409; staff-analysis/draft and export require the staff key outside TOWNLIGHT_PLANNING_DEMO_MODE=1; GET staff-analysis/{analysis_id} requires the staff key and TOWNLIGHT_PLANNING_POLICY_DB_URL",
+    "Agent Access policy, token, and audit administration (/api/v1/agent/policy, /api/v1/agent/tokens, /api/v1/agent/audit); requires the X-Townlight-Planning-Staff-Key staff key (TOWNLIGHT_PLANNING_STAFF_API_KEY) with X-Townlight-Planning-Role: staff",
+    "API docs (/openapi.json, /docs, /redoc, /docs/oauth2-redirect); agent tokens blocked"
+  ]
+}

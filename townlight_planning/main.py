@@ -13,6 +13,7 @@ from townlight_core import __version__ as TOWNLIGHT_CORE_VERSION
 from townlight_core.auth import staff_key_gate
 
 from townlight_planning import __version__
+from townlight_planning.agent_ready import mount_planning_agent_ready
 from townlight_planning.consistency import check_policy_consistency
 from townlight_planning.integration_mocks import (
     IntegrationError,
@@ -577,3 +578,6 @@ def _sources():
         yield next(generator)
     finally:
         generator.close()
+
+
+mount_planning_agent_ready(app)
