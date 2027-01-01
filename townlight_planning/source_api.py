@@ -28,7 +28,7 @@ def staff(
 
 
 def repository():
-    url = os.environ.get("TOWNLIGHT_PLANNING_POLICY_DB_URL")
+    url = (os.environ.get("TOWNLIGHT_PLANNING_POLICY_DB_URL") or "").strip()
     if not url:
         raise HTTPException(503, "Set TOWNLIGHT_PLANNING_POLICY_DB_URL and run python -m townlight_planning.migrations.")
     engine = source_engine(url)

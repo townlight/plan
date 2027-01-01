@@ -224,7 +224,7 @@ flowchart LR
   Sidecar --> Gate["Public-agent OFF switch and shared rate limit"]
   Gate --> Public
   Sidecar --> MCP
-  Public --> Core["Townlight Core 1.3.0.dev6"]
+  Public --> Core["Townlight Core 1.3.0.dev7"]
   MCP --> Core
   Controls --> Core
 ```

@@ -213,7 +213,7 @@ Public agent or delegated MCP agent -> Discovery (/robots.txt, /llms.txt, /api/v
 Public agent or delegated MCP agent -> POST /api/v1/agent/mcp (scoped Bearer token, default off)
 Human operator (staff key) -> Agent Access API (policy, tokens, audit) -> Agent Access sidecar (policy, tokens, audit log) -> Public-agent OFF switch and shared rate limit -> Public routes
 Agent Access sidecar -> POST /api/v1/agent/mcp
-Public routes, MCP, and Agent Access controls -> Townlight Core 1.3.0.dev6
+Public routes, MCP, and Agent Access controls -> Townlight Core 1.3.0.dev7
 
 Exploration initiatives and amendments
 
@@ -541,12 +541,12 @@ Source package installation
 
 Use locally built wheels from the exact component sources in the corresponding-source companion and verify their hashes. Do not relabel historical release assets. **Developer and package-maintainer check only.** Installing these Python packages from locally built wheels is a developer/package check; the signed Windows MSI and its installed acceptance remain separate.
 
-In a new Windows virtual environment, replace the example wheel-directory path with your locally built wheel directory from the matching pinned source and verify its SHA256 manifest. Use townlight_core-1.3.0.dev6-py3-none-any.whl for unreleased main (the signed Windows 1.13.0.3 MSI ships Townlight Core 1.3.0.dev4).
+In a new Windows virtual environment, replace the example wheel-directory path with your locally built wheel directory from the matching pinned source and verify its SHA256 manifest. Use townlight_core-1.3.0.dev7-py3-none-any.whl for unreleased main (the signed Windows 1.13.0.3 MSI ships Townlight Core 1.3.0.dev4).
 
     python -m venv .venv
     .\.venv\Scripts\Activate.ps1
     $wheelDir = (Resolve-Path '<built-wheel-directory>').Path
-    python -m pip install (Join-Path $wheelDir 'townlight_core-1.3.0.dev6-py3-none-any.whl')
+    python -m pip install (Join-Path $wheelDir 'townlight_core-1.3.0.dev7-py3-none-any.whl')
     python -m pip install (Join-Path $wheelDir 'townlight_planning-0.4.0.dev2-py3-none-any.whl')
     python -c "import townlight_planning; from importlib.metadata import version; print(version('townlight-planning'))"
 
