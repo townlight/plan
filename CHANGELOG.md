@@ -6,8 +6,9 @@
 ## [Unreleased]
 
 - Roll out the ForkCommons Agent-Ready Standard v1.0 on unreleased `main` (Level 3): `/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`, `/api/v1/agent/*`, `install-manifest.json`, `docs/AGENT-API.md`, and `docs/llms.txt`.
-- Pin Townlight Core `1.3.0.dev5` and FastAPI `>=0.135.0,<1.0.0`; keep the signed Windows 1.13.0.3 release notes at Townlight Core `1.3.0.dev4`.
+- Pin Townlight Core `1.3.0.dev6` and FastAPI `>=0.135.0,<1.0.0`; keep the signed Windows 1.13.0.3 release notes at Townlight Core `1.3.0.dev4`.
 - Add Agent-Ready documentation parity across the README, user manual (Word/PDF/HTML/text), landing page, and agent contract.
+- Close pre-existing repository debt: update the `/` runtime status message from stale `0.3.0` / pending-delivery wording to the shipped `0.4.0.dev2` identity, pin remaining GitHub Actions to commit SHAs, and rebuild `USER-MANUAL.docx` and `USER-MANUAL.pdf`.
 
 
 ## [0.4.0.dev2] - Unreleased naming candidate

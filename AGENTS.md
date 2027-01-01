@@ -10,13 +10,13 @@ Preserve actual product requirements, required CI/release checks, security/data
 safeguards and installed acceptance. Reuse unaffected evidence with its limits.
 
 Current distribution: `townlight-planning` 0.4.0.dev2; principal import:
-`townlight_planning`. Shared dependency: `townlight-core==1.3.0.dev5`. Use the exact
+`townlight_planning`. Shared dependency: `townlight-core==1.3.0.dev6`. Use the exact
 coordinated source pins and local candidate wheels in the README; never fabricate
 renamed historical release URLs. Source tests do not establish installed acceptance
 or publication. The original [agent contract](docs/history/pre-naming-2026-11/AGENTS.md)
 is retained as history, not current session authorization.
 
-Agent-Ready Standard v1.0 is wired on unreleased `main` (Level 3): `/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`, `/api/v1/agent/*`, `install-manifest.json`, `docs/AGENT-API.md`, and `docs/llms.txt`. `townlight-core==1.3.0.dev5` is the `main` dependency pin; the signed Windows 1.13.0.3 MSI ships Townlight Planning 0.4.0.dev2 with Townlight Core `1.3.0.dev4`.
+Agent-Ready Standard v1.0 is wired on unreleased `main` (Level 3): `/robots.txt`, `/llms.txt`, `/api/v1/public/openapi.json`, `/api/v1/agent/*`, `install-manifest.json`, `docs/AGENT-API.md`, and `docs/llms.txt`. `townlight-core==1.3.0.dev6` is the `main` dependency pin; the signed Windows 1.13.0.3 MSI ships Townlight Planning 0.4.0.dev2 with Townlight Core `1.3.0.dev4`.
 
 The candidate supports fresh branded databases and fresh profiles only. Preserve
 existing data and refuse unmarked legacy initialization; no in-place upgrade or

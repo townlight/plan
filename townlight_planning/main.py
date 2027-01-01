@@ -134,12 +134,13 @@ def root() -> dict[str, str]:
     return {
         "name": "TownlightPlanning",
         "version": __version__,
-        "status": "Opt-in staff beta preparation; not a published installer",
+        "status": "Opt-in staff beta; ships in the signed Townlight for Windows 1.13.0.3 MSI",
         "message": (
-            "Townlight Planning 0.3.0 provides staff-only local source-bundle imports, "
+            "Townlight Planning 0.4.0.dev2 provides staff-only local source-bundle imports, "
             "versioned policies, staff-reviewed analyses, permission-checked connections and immutable snapshots. "
             "The previous v1.0.0 release was published in error. "
-            "It does not make official planning determinations; signed beta delivery remains pending."
+            "It does not make official planning determinations; the signed Windows 1.13.0.3 MSI ships "
+            "Townlight Planning 0.4.0.dev2 with Townlight Core 1.3.0.dev4."
         ),
         "next_step": "Run explicit migrations, then import a staff-verified local source bundle.",
     }
